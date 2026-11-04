@@ -6,6 +6,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ScholarHub.Application;
@@ -28,6 +29,14 @@ if (builder.Configuration.GetValue<bool>("check-database-schema"))
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+if (!builder.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(builder.Configuration["RENDER_EXTERNAL_URL"]))
+    builder.Services.Configure<ForwardedHeadersOptions>(options => {
+        // Render terminates TLS at its proxy. Trust only the forwarded scheme, not client IP or host.
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<RealtimePublisher>();
 builder.Services.AddAntiforgery(o => { o.HeaderName = "X-CSRF-TOKEN"; o.Cookie.Name = builder.Environment.IsDevelopment() ? "ScholarHub.Csrf.Dev" : "__Host-ScholarHub.Csrf"; o.Cookie.HttpOnly = true; o.Cookie.Path="/"; o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always; o.Cookie.SameSite = SameSiteMode.Strict; });
@@ -103,6 +112,8 @@ builder.Services.AddRateLimiter(o => {
 
 var app = builder.Build();
 app.UseExceptionHandler();
+if (!app.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(app.Configuration["RENDER_EXTERNAL_URL"]))
+    app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment()) { app.UseHsts(); app.UseHttpsRedirection(); }
 app.Use(async (ctx,next) => {
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
