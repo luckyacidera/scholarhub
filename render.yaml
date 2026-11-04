@@ -8,6 +8,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: AllowedHosts
+        value: scholarhub-2qxb.onrender.com
       - key: DATABASE_PROVIDER
         value: Supabase
       - key: SUPABASE_DB_PORT
