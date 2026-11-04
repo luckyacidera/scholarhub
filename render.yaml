@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: scholarhub
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_PROVIDER
+        value: Supabase
+      - key: SUPABASE_DB_PORT
+        value: "5432"
+      - key: SUPABASE_DB_NAME
+        value: postgres
+      - key: SUPABASE_DB_ROOT_CERT
+        value: /app/supabase-ca.crt
+      - key: SUPABASE_DB_HOST
+        sync: false
+      - key: SUPABASE_DB_USER
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: Email__Enabled
+        value: "true"
+      - key: Email__Host
+        value: smtp.gmail.com
+      - key: Email__Port
+        value: "587"
+      - key: Email__UseStartTls
+        value: "true"
+      - key: Email__Sender
+        sync: false
+      - key: Email__Username
+        sync: false
+      - key: Email__Password
+        sync: false

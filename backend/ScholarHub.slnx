@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScholarHub.Domain/ScholarHub.Domain.csproj" />
+    <Project Path="src/ScholarHub.Application/ScholarHub.Application.csproj" />
+    <Project Path="src/ScholarHub.Infrastructure/ScholarHub.Infrastructure.csproj" />
+    <Project Path="src/ScholarHub.Api/ScholarHub.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScholarHub.Domain.Tests/ScholarHub.Domain.Tests.csproj" />
+    <Project Path="tests/ScholarHub.Application.Tests/ScholarHub.Application.Tests.csproj" />
+    <Project Path="tests/ScholarHub.Api.Tests/ScholarHub.Api.Tests.csproj" />
+  </Folder>
+</Solution>

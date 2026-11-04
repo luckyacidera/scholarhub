@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup>
+<ProjectReference Include="../ScholarHub.Infrastructure/ScholarHub.Infrastructure.csproj" />
+<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+<PackageReference Include="FluentValidation" Version="12.2.0" />
+<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14"><PrivateAssets>all</PrivateAssets><IncludeAssets>runtime;build;native;contentfiles;analyzers</IncludeAssets></PackageReference>
+</ItemGroup></Project>

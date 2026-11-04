@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>
+<ProjectReference Include="../ScholarHub.Application/ScholarHub.Application.csproj" />
+<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
+<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+<PackageReference Include="MailKit" Version="4.18.2" />
+<PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.14" />
+<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14"><PrivateAssets>all</PrivateAssets><IncludeAssets>runtime;build;native;contentfiles;analyzers</IncludeAssets></PackageReference>
+</ItemGroup><ItemGroup><EmbeddedResource Include="Data/philippine-scholarships.json" /></ItemGroup>
+</Project>

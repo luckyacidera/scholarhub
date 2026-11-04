@@ -1,0 +1,17 @@
+# Tracking and email updates
+
+Updated 3 November 2026 (Asia/Singapore).
+
+Tracking now supports Preparing, Submitted, Waiting, and Approved. Existing Interested records migrate to Preparing. These labels are self-reported personal progress; they do not confer official approval. The Tracked page has All and individual status filters. Its authorized API filters saved scholarships before pagination, retaining search and deadline ordering. Each student's saved records remain private. The tracking picker uses theme tokens for its menu, keyboard selection and focus states, with no native white dropdown in dark mode.
+
+Deadline reminders and inquiry-response emails use responsive HTML and plain-text alternatives through the existing Gmail SMTP sender. Deadline messages include scholarship name, Philippine-local date and countdown, a link to the selected scholarship, and notification preferences. Provisional/campus preparation dates are explicitly described as planning deadlines, never official application closing dates. Inquiry emails identify the scholarship and inquiry subject, with a Read and reply link to its private thread; reply content stays in the application. Email links preserve the target through sign-in.
+
+Delivery requires a verified active account and the student's explicit email opt-in under My Profile. The recipient must match the verified account email. Deadline reminders apply to Preparing records (including migrated legacy records), once during the seven-day window and once within one day; Submitted, Waiting, and Approved records are excluded. Calendar-day calculations use Asia/Manila. The worker checks every minute, persists sent markers, retries failed SMTP delivery, and serializes dispatch across server instances with a PostgreSQL advisory lock. SMTP does not guarantee exactly-once delivery if a process fails after sending but before committing its sent marker.
+
+Inquiry reply emails are queued with their in-app notifications, then delivered asynchronously. The migration adds pending/sent fields plus an index. A second migration upgrades legacy tracking progress. Existing in-app notifications and replies are preserved. The idempotent SQL script is updated and both migrations are applied to the configured database.
+
+Gmail host, username and password settings are present in the local configuration. The missing Site__PublicUrl setting was added as http://localhost:5173 for this local app. Set it to the deployed HTTPS origin for links usable from other devices. No credentials are included in the source archive. Actual Gmail inbox delivery has not been tested; automated delivery checks use a fake sender.
+
+Validation: frontend build, ESLint, 52 frontend tests and 36 backend tests pass. PostgreSQL integration checks cover all four statuses, private status filters, opt-in reply delivery, persistent sent markers, duplicate prevention and deadline email dispatch. Template checks cover HTML escaping, Philippine dates and planning-date labels. Browser checks passed for dark desktop/mobile tracking menus, status changes and all filters. HTML email previews were rendered and visually inspected in light and dark modes.
+
+Email previews: output/deadline-email-preview.html and output/inquiry-email-preview.html. Screenshots: output/playwright/tracking-dark-desktop.png, tracking-dark-mobile.png, deadline-email-modern.png, inquiry-email-dark.png. Browser tests use isolated session/tracking mocks and never change real student tracking data or send real mail.

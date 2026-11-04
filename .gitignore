@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+**/*.tsbuildinfo
+**/.vs/
+*.user
+*.log
+.DS_Store
+output/
+tmp/
+.playwright-cli/
+backend/out/
+backend/email-preview-build/

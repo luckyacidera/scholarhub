@@ -1,0 +1,629 @@
+[
+  {
+    "code": "ched-cmsp",
+    "name": "CHED Merit Scholarship Program (CMSP)",
+    "provider": "Commission on Higher Education",
+    "providerKey": "ched",
+    "audience": "incoming",
+    "officialUrl": "https://legacy.ched.gov.ph/merit-scholarship/",
+    "description": "Merit-based assistance for incoming college students in CHED priority degree programs. Academic, income and institutional requirements depend on the current guidelines.",
+    "eligibility": [
+      "Filipino applicant entering a covered first-year degree",
+      "Meets the current academic and household-income criteria",
+      "Priority program and institution approved by CHED"
+    ],
+    "benefits": "Tuition support, stipend and allowances under the applicable award",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Household-income evidence specified by CHED"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ched-coscho",
+    "name": "Scholarship Program for Coconut Farmers and their Families (CoScho)",
+    "provider": "CHED / Philippine Coconut Authority",
+    "providerKey": "ched",
+    "audience": "general",
+    "officialUrl": "https://legacy.ched.gov.ph/coscho/",
+    "description": "College support for registered coconut farmers and qualified family members, with program coverage coordinated by CHED and the Philippine Coconut Authority.",
+    "eligibility": [
+      "Qualified registered coconut farmer or dependent",
+      "Meets academic and household-income rules",
+      "Enrollment in a covered degree and institution"
+    ],
+    "benefits": "Tuition and educational allowances under CoScho guidelines",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "PCA registration and relationship evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ched-acef",
+    "name": "Agricultural Competitiveness Enhancement Fund Grants-in-Aid (ACEF-GIAHEP)",
+    "provider": "CHED / Department of Agriculture",
+    "providerKey": "ched",
+    "audience": "general",
+    "officialUrl": "https://acef.da.gov.ph/index.php/grant-in-aid/",
+    "description": "Undergraduate grants for agriculture, forestry, fisheries, veterinary medicine and related agricultural studies. Check regional allocations and participating institutions.",
+    "eligibility": [
+      "Undergraduate in a covered agricultural degree",
+      "Enrollment at a recognized participating institution",
+      "Satisfies current grant selection and retention rules"
+    ],
+    "benefits": "Educational assistance under the current ACEF grant",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Enrollment evidence identifying the agricultural degree"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dost-jlss",
+    "name": "DOST-SEI Junior Level Science Scholarships (JLSS)",
+    "provider": "DOST – Science Education Institute",
+    "providerKey": "dost",
+    "audience": "stem",
+    "officialUrl": "https://region1.dost.gov.ph/scholarships/",
+    "description": "Science and technology scholarships for qualified students entering their third year of college. JLSS is distinct from the incoming-freshman DOST undergraduate intake.",
+    "eligibility": [
+      "Entering the covered third-year college level",
+      "Enrolled in an approved science or technology degree",
+      "Meets the applicable JLSS category and selection criteria"
+    ],
+    "benefits": "Tuition and study allowances subject to the JLSS category",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Certification of year level and grades"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dost-asthrdp",
+    "name": "DOST-SEI ASTHRDP Graduate Scholarship",
+    "provider": "DOST – Science Education Institute",
+    "providerKey": "dost",
+    "audience": "stem",
+    "officialUrl": "https://asthrdp.science-scholarships.ph/",
+    "description": "Master’s and doctoral scholarships in priority science and technology disciplines through the National Science Consortium. Admission and award selection are separate requirements.",
+    "eligibility": [
+      "Admission to a supported graduate program",
+      "Meets citizenship, academic and study-mode requirements",
+      "Accepts the scholarship agreement and service terms"
+    ],
+    "benefits": "Graduate study fees, stipend and research-related support",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Graduate admission and recommendation documents"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dost-erdt",
+    "name": "DOST-SEI Engineering Research and Development for Technology (ERDT)",
+    "provider": "DOST – Science Education Institute",
+    "providerKey": "dost",
+    "audience": "stem",
+    "officialUrl": "https://erdt.science-scholarships.ph/",
+    "description": "Graduate engineering and allied-field scholarships delivered by the ERDT consortium, supporting research training at master’s and doctoral levels.",
+    "eligibility": [
+      "Admission to an ERDT-supported graduate degree",
+      "Meets the consortium university’s selection criteria",
+      "Accepts study and service obligations"
+    ],
+    "benefits": "Graduate fees, stipend and approved research allowances",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Graduate admission and research-related application records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dost-cbpsme",
+    "name": "DOST-SEI Capacity Building Program in Science and Mathematics Education",
+    "provider": "DOST – Science Education Institute",
+    "providerKey": "dost",
+    "audience": "stem",
+    "officialUrl": "https://cbpsme.science-scholarships.ph/",
+    "description": "Master’s and doctoral scholarships in science and mathematics education for qualified teachers and other eligible graduate applicants through consortium universities.",
+    "eligibility": [
+      "Admission to a supported science or mathematics education degree",
+      "Meets the relevant teaching or academic qualification route",
+      "Employer endorsement or study-leave approval where applicable"
+    ],
+    "benefits": "Graduate study support under the approved scholarship",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Teaching, employment or academic-honors evidence as applicable"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "owwa-edsp",
+    "name": "Education for Development Scholarship Program (EDSP)",
+    "provider": "Overseas Workers Welfare Administration",
+    "providerKey": "owwa",
+    "audience": "ofw",
+    "officialUrl": "https://scholarship.owwa.gov.ph/",
+    "description": "Baccalaureate scholarship for qualified OFW dependents. Separate categories cover incoming freshmen and eligible continuing college students.",
+    "eligibility": [
+      "Qualified dependent of an eligible OWWA-member OFW",
+      "Meets the applicable college-level category",
+      "Satisfies the current selection and retention conditions"
+    ],
+    "benefits": "College financial assistance under the EDSP award",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "OWWA membership, relationship and enrollment evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "owwa-cmwsp",
+    "name": "Congressional Migrant Workers Scholarship Program (CMWSP)",
+    "provider": "Overseas Workers Welfare Administration",
+    "providerKey": "owwa",
+    "audience": "general",
+    "officialUrl": "https://owwa.gov.ph/baccalaureate-courses/",
+    "description": "Scholarship for eligible migrant workers or their immediate descendants pursuing priority science and technology courses in the Philippines.",
+    "eligibility": [
+      "Eligible migrant worker or immediate descendant",
+      "Intends to pursue a covered S&T course",
+      "Meets current CMWSP selection conditions"
+    ],
+    "benefits": "Baccalaureate financial assistance under CMWSP",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Migrant-worker status or relationship documentation"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "owwa-sesp",
+    "name": "Skills for Employment Scholarship Program (SESP)",
+    "provider": "Overseas Workers Welfare Administration",
+    "providerKey": "owwa",
+    "audience": "general",
+    "officialUrl": "https://owwa.gov.ph/short-term-courses/",
+    "description": "Technical and vocational training assistance under OWWA’s short-course programs. Confirm the eligible beneficiary and accredited training route with the regional office.",
+    "eligibility": [
+      "Eligible OWWA member or designated beneficiary",
+      "Covered technical or vocational training course",
+      "Training institution and course approved for the program"
+    ],
+    "benefits": "Training assistance under the applicable SESP rules",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "OWWA eligibility and training-course admission evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "sm-college",
+    "name": "SM Foundation College Scholarship Program",
+    "provider": "SM Foundation",
+    "providerKey": "foundation",
+    "audience": "incoming",
+    "officialUrl": "https://scholarship.sm-foundation.org/ApplicationForm?AspxAutoDetectCookieSupport=1",
+    "description": "College scholarship administered by SM Foundation. Confirm the current eligible degree programs, partner schools, household criteria and application schedule.",
+    "eligibility": [
+      "Eligible incoming college applicant",
+      "Meets the foundation’s current academic and financial criteria",
+      "Admission to a supported program and partner school"
+    ],
+    "benefits": "College educational assistance under the approved award",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Income documentation requested by SM Foundation"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "sm-techvoc",
+    "name": "SM Foundation Technical-Vocational Scholarship Program",
+    "provider": "SM Foundation",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://www.sm-foundation.org/wp-content/uploads/2024/01/SMFI-TV-Application-Form_2020.pdf",
+    "description": "Technical-vocational scholarship route administered by SM Foundation. The linked provider form documents the program; obtain the current form and partner-school list before applying.",
+    "eligibility": [
+      "Eligible technical-vocational applicant",
+      "Admission to a participating training program",
+      "Meets the current foundation selection rules"
+    ],
+    "benefits": "Support for an approved technical-vocational course",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Current partner-school and course admission documents"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dlsu-stlasalle",
+    "name": "DLSU St. La Salle Financial Assistance Grant",
+    "provider": "De La Salle University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://old.dlsu.edu.ph/admissions/scholarships/grants/st-la-salle-financial-assistance-grant-for-incoming-college-freshmen/",
+    "description": "Need-based financial assistance for admitted DLSU college applicants. Grant assessment considers the student’s financial circumstances and university requirements.",
+    "eligibility": [
+      "Admission to DLSU",
+      "Demonstrated financial need",
+      "Meets current scholarship and retention requirements"
+    ],
+    "benefits": "Financial assistance at the approved grant level",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Household financial information requested by DLSU"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dlsu-star",
+    "name": "DLSU Star Scholars Program",
+    "provider": "De La Salle University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://old.dlsu.edu.ph/admissions/scholarships/grants/",
+    "description": "Competitive merit award for selected outstanding DLSU applicants. The university identifies eligible candidates through its admissions and scholarship selection process.",
+    "eligibility": [
+      "Outstanding DLSU admissions applicant",
+      "Selected through the university’s merit process",
+      "Meets continuing academic and program conditions"
+    ],
+    "benefits": "Merit scholarship and scholar development support",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Admissions results and scholarship selection instructions"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "dlsu-gokongwei",
+    "name": "DLSU Gokongwei Grants",
+    "provider": "De La Salle University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://old.dlsu.edu.ph/admissions/scholarships/grants/",
+    "description": "DLSU merit grant associated with its engineering programs. Eligible candidates and award conditions are determined through the university’s admissions process.",
+    "eligibility": [
+      "Eligible DLSU engineering applicant",
+      "Selected through the university’s merit process",
+      "Meets the current grant conditions"
+    ],
+    "benefits": "Engineering scholarship support under the grant",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Engineering admission and scholarship selection records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "admu-finaid",
+    "name": "Ateneo de Manila Financial Aid Grant",
+    "provider": "Ateneo de Manila University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://sites.google.com/ateneo.edu/loyola-schools-scholarship/scholarships",
+    "description": "Need-based assistance considering financial circumstances, academic performance and service potential. The award level is determined by Ateneo’s Office of Admission and Aid.",
+    "eligibility": [
+      "Admission to Ateneo de Manila",
+      "Demonstrated financial need",
+      "Academic consistency and service potential"
+    ],
+    "benefits": "Partial or full tuition assistance and possible allowances",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Financial-aid questionnaire and supporting financial evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "admu-merit",
+    "name": "Ateneo de Manila Merit Scholarship",
+    "provider": "Ateneo de Manila University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://sites.google.com/ateneo.edu/loyola-schools-scholarship/scholarships",
+    "description": "Competitive award for outstanding first-year applicants recognized through Ateneo’s merit selection process. Confirm the current selection and award terms.",
+    "eligibility": [
+      "Outstanding first-year admissions applicant",
+      "Academic and leadership achievement",
+      "Selection by the Office of Admission and Aid"
+    ],
+    "benefits": "Tuition and fee support with award-specific allowances",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Admissions and academic achievement records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "admu-directors",
+    "name": "Ateneo de Manila Director’s List Scholarship",
+    "provider": "Ateneo de Manila University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://sites.google.com/ateneo.edu/loyola-schools-scholarship/scholarships",
+    "description": "Merit grant for selected applicants distinguished by academic and co-curricular achievement. This is a separate award from Ateneo’s Merit Scholarship.",
+    "eligibility": [
+      "Incoming Ateneo applicant",
+      "Outstanding academic and co-curricular record",
+      "Selection for the Director’s List"
+    ],
+    "benefits": "Merit grant toward undergraduate study",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Admissions and co-curricular achievement records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ust-santotomas",
+    "name": "UST Santo Tomas Academic Scholarship",
+    "provider": "University of Santo Tomas",
+    "providerKey": "university",
+    "audience": "general",
+    "officialUrl": "https://manila.ust.edu.ph/osawebapp/osainfo-scholarshipoffered",
+    "description": "Academic award for excellent performance at UST. Applicable education levels and admission routes are specified by the university.",
+    "eligibility": [
+      "Excellent academic performance",
+      "Eligible UST admission or enrollment category"
+    ],
+    "benefits": "Academic scholarship under UST rules",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Academic achievement certification requested by UST"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ust-sanmartin",
+    "name": "UST San Martin de Porres Equity Scholarship – Internal",
+    "provider": "University of Santo Tomas",
+    "providerKey": "university",
+    "audience": "general",
+    "officialUrl": "https://manila.ust.edu.ph/osawebapp/osainfo-scholarshipoffered",
+    "description": "UST’s internal equity assistance for deserving students with financial need. This entry excludes external government awards already listed separately.",
+    "eligibility": [
+      "Financial need",
+      "Eligible UST student"
+    ],
+    "benefits": "Equity assistance under UST rules",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Financial-need evidence requested by UST"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ust-santodomingo",
+    "name": "UST Santo Domingo de Guzman Scholarship for the Gifted",
+    "provider": "University of Santo Tomas",
+    "providerKey": "university",
+    "audience": "general",
+    "officialUrl": "https://manila.ust.edu.ph/osawebapp/osainfo-scholarshipoffered",
+    "description": "UST talent scholarship covering eligible arts, music and sports routes and other university-designated categories.",
+    "eligibility": [
+      "Relevant talent or university-designated category",
+      "Eligible UST student"
+    ],
+    "benefits": "Talent scholarship under UST rules",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Talent or team endorsement requested by UST"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "ust-sanlorenzo",
+    "name": "UST San Lorenzo Ruiz Student Assistance Scholarship",
+    "provider": "University of Santo Tomas",
+    "providerKey": "university",
+    "audience": "general",
+    "officialUrl": "https://manila.ust.edu.ph/osawebapp/osainfo-scholarshipoffered",
+    "description": "UST assistance for college students with financial need who can fulfill the university’s required student-assistance service.",
+    "eligibility": [
+      "Financial need",
+      "Eligible college student",
+      "Willingness to render required assistance"
+    ],
+    "benefits": "Student-assistance scholarship under UST rules",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Financial-need and student-assistance application records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "mapua-ety",
+    "name": "Mapúa E.T. Yuchengco Undergraduate Scholarship",
+    "provider": "Mapúa University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://support.mapua.edu.ph/kb/article/154/et-yuchengco-scholarship-for-undergraduate",
+    "description": "Merit scholarship for incoming Mapúa college students selected through academic assessment, scholarship examination and interview. Award continuation requires academic retention.",
+    "eligibility": [
+      "Eligible incoming Mapúa college applicant",
+      "Meets the applicable MPASS or Mapúa SHS academic route",
+      "Selected through scholarship examination and interview"
+    ],
+    "benefits": "Matriculation assistance, stipend and book allowance",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "MPASS or Mapúa SHS academic records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "mapua-dontomas",
+    "name": "Don Tomas Mapúa Undergraduate Scholarship",
+    "provider": "Mapúa University",
+    "providerKey": "university",
+    "audience": "incoming",
+    "officialUrl": "https://support.mapua.edu.ph/kb/article/155/don-tomas-map%C3%BAa-scholarship-for-undergraduate",
+    "description": "Merit award for eligible incoming freshmen graduating with highest honors. The undergraduate award covers two consecutive terms subject to retention.",
+    "eligibility": [
+      "Graduated with highest honors under the published criteria",
+      "Graduating batch meets the minimum size requirement",
+      "Has taken the MPASS"
+    ],
+    "benefits": "Tuition discount for two consecutive freshman terms",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Principal or registrar certification of honors and batch size"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "megaworld-college",
+    "name": "Megaworld Foundation College Scholarship Program",
+    "provider": "Megaworld Foundation",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://www.megaworldfoundation.com/scholarship_program",
+    "description": "College support through Megaworld Foundation’s partner schools, combining tuition assistance, allowances and scholar development activities.",
+    "eligibility": [
+      "Eligible student at a partner school",
+      "Meets year-level and academic requirements",
+      "Completes the foundation’s assessment process"
+    ],
+    "benefits": "Tuition assistance, allowances and development opportunities",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Admission or enrollment and household-income evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "securitybank-sbc",
+    "name": "Security Bank Foundation Scholars for Better Communities – External",
+    "provider": "Security Bank Foundation",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://www.securitybank.com/foundation/scholarsforbettercommunities/",
+    "description": "External college scholarship component of Scholars for Better Communities. Confirm eligible partner institutions and degree programs with Security Bank Foundation.",
+    "eligibility": [
+      "Eligible college student at a partner institution",
+      "Meets current academic and financial criteria",
+      "Eligible external applicant rather than an employee scholarship route"
+    ],
+    "benefits": "Educational assistance under the external scholarship",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Partner-school enrollment and financial-need evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "bpi-pagpupugay",
+    "name": "BPI Foundation Pagpupugay Scholarship",
+    "provider": "BPI Foundation",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://www.bpifoundation.org/programs/special-projects/pagpupugay-scholarship",
+    "description": "Education support for qualified relatives of medical frontliners affected by COVID-19. The provider page describes earlier intakes; confirm whether a new intake is available.",
+    "eligibility": [
+      "Qualified next of kin or eligible relative of a covered medical frontliner",
+      "Enrollment at a participating institution",
+      "Meets the current program’s assessment requirements"
+    ],
+    "benefits": "Educational support through the participating institution",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Relationship and medical-frontliner eligibility evidence"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "aboitiz-leaders",
+    "name": "Aboitiz Future Leaders Scholarship",
+    "provider": "Aboitiz Foundation",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://aboitiz.com/aboitiz-foundation/aboitiz-future-leaders-scholarship",
+    "description": "College scholarship for eligible sophomores at partner universities, combining education funding, leadership development and professional exposure.",
+    "eligibility": [
+      "Sophomore at a partner university in a covered degree",
+      "Meets the current academic and conduct requirements",
+      "Demonstrates leadership potential"
+    ],
+    "benefits": "Tuition assistance, allowances and development support",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "College grades, enrollment and leadership records"
+    ],
+    "deadlineAt": null
+  },
+  {
+    "code": "gbf-stem",
+    "name": "GBF STEM-College Scholarship",
+    "provider": "Gokongwei Brothers Foundation",
+    "providerKey": "foundation",
+    "audience": "stem",
+    "officialUrl": "https://www.gokongweibrothersfoundation.org/programs/gbf-stem-scholarship-for-excellence?type=program",
+    "description": "Support for students in GBF priority college programs, with scholar development and industry opportunities. The provider’s published 2026 application deadline has passed.",
+    "eligibility": [
+      "Enrolled in a current GBF priority course and year level",
+      "Good academic record and financial need",
+      "Leadership potential and community involvement"
+    ],
+    "benefits": "Financial grant, scholar development and industry exposure",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Current course eligibility and academic records"
+    ],
+    "deadlineAt": "2026-05-30T15:59:59Z"
+  },
+  {
+    "code": "ayala-ugo",
+    "name": "Ayala Foundation U-GO Scholar Grant",
+    "provider": "Ayala Foundation / U-GO",
+    "providerKey": "foundation",
+    "audience": "general",
+    "officialUrl": "https://ayalafoundation.org/programs/scholarships/",
+    "description": "Higher-education assistance for high-potential young women with financial need. Ayala Foundation implements the U-GO program in the Philippines.",
+    "eligibility": [
+      "Eligible young woman pursuing higher education",
+      "Demonstrated financial need",
+      "Meets the current Philippine selection requirements"
+    ],
+    "benefits": "Financial support toward higher-education expenses",
+    "documents": [
+      "Current provider application or scholarship instructions",
+      "Academic records requested for the current intake",
+      "Enrollment and financial-need evidence requested by the program"
+    ],
+    "deadlineAt": null
+  }
+]
