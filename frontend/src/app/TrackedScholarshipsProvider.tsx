@@ -61,7 +61,7 @@ export function TrackedScholarshipsProvider({ children }: { children: ReactNode 
         setError(cause instanceof Error ? cause.message : "Unable to save tracking.");
       } finally {
         pending.current--;
-        if (pending.current === 0) { void queryClient.invalidateQueries({ queryKey: key }); void queryClient.invalidateQueries({queryKey:["tracked-scholarships"]}); }
+        if (pending.current === 0) { void queryClient.invalidateQueries({ queryKey: key }); void queryClient.invalidateQueries({queryKey:["tracked-scholarships"]}); void queryClient.invalidateQueries({ queryKey: ["scholarships", "list"] }); }
       }
     });
     queues.current.set(id, request);

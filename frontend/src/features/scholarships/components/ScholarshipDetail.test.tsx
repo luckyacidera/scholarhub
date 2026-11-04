@@ -8,9 +8,8 @@ import { ResultRow } from "../../eligibility/components/ResultRow";
 import type { Scholarship } from "../types";
 import type { ScreeningItem } from "../../eligibility/api/use-eligibility-screening";
 
-vi.mock("../../../lib/api/client", () => ({ apiRequest: vi.fn(async () => ({ items: [] })) }));
+vi.mock("../../../lib/api/client", () => ({ apiRequest: vi.fn(async (path: string) => path.startsWith("/requirements/") ? {} : { items: [] }) }));
 vi.mock("../../../components/TrackingControls", () => ({ TrackingControls: () => <button>Track scholarship</button> }));
-vi.mock("./TrackedChecklists", () => ({ TrackedChecklists: () => <div>Checklists</div> }));
 afterEach(cleanup);
 
 it("shares the public scholarship URL as a QR code and copied link", async () => {
@@ -29,14 +28,17 @@ it("shares the public scholarship URL as a QR code and copied link", async () =>
   expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
 });
 
-it("uses the eligibility checker's status, reasons, criteria and disclaimer in Browse details", () => {
+it("shows the eligibility checker's result with one interactive checklist in Browse details", async () => {
   const assessment: ScreeningItem = { scholarshipId: "one", name: "Test scholarship", provider: "Test provider", officialUrl: "https://example.test", status: "needsReview", reasons: ["Confirm current enrollment."], criteriaSource: "Official program criteria", checks: [] };
-  const scholarship: Scholarship = { id: "one", name: assessment.name, provider: assessment.provider, providerKey: "ched", type: "Government", audience: "general", description: "Test program", officialUrl: assessment.officialUrl, sourceDomain: "example.test", deadlineAt: null, verifiedAt: null, lastUpdatedAt: null, eligibilityToConfirm: [], sampleDocuments: [] };
+  const scholarship: Scholarship = { id: "one", name: assessment.name, provider: assessment.provider, providerKey: "ched", type: "Government", audience: "general", description: "Test program", officialUrl: assessment.officialUrl, sourceDomain: "example.test", deadlineAt: null, verifiedAt: null, lastUpdatedAt: null, eligibilityToConfirm: ["Enrollment confirmed"], sampleDocuments: [] };
   render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><ResultRow item={assessment}/><ScholarshipDetail scholarship={scholarship} assessment={assessment} screeningDisclaimer="Provider decides final eligibility." onBack={() => {}}/></MemoryRouter></QueryClientProvider>);
+  expect(await screen.findByRole("heading", { name: "Eligibility checklist" })).toBeTruthy();
   expect(screen.getAllByText("Needs review")).toHaveLength(2);
   expect(screen.getAllByText("Confirm current enrollment.")).toHaveLength(2);
   expect(screen.getAllByText("Criteria: Official program criteria")).toHaveLength(2);
   expect(screen.getByText("Provider decides final eligibility.")).toBeTruthy();
+  expect(await screen.findByRole("checkbox", { name: "Eligibility checklist: Enrollment confirmed" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Eligibility screening" })).toBeNull();
 });
 
 it("shows public details without eligibility controls and links tracking to sign-in", () => {
@@ -44,5 +46,5 @@ it("shows public details without eligibility controls and links tracking to sign
   render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><ScholarshipDetail scholarship={scholarship} publicView onBack={() => {}}/></MemoryRouter></QueryClientProvider>);
   expect(screen.getByRole("link", { name: "Sign in to track and check" }).getAttribute("href")).toBe("/login?returnTo=%2Fscholarships%3Fselected%3Done");
   expect(screen.queryByText("Eligibility screening")).toBeNull();
-  expect(screen.queryByText("Checklists")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Eligibility checklist" })).toBeNull();
 });

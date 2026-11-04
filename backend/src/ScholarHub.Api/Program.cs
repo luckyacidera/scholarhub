@@ -289,8 +289,9 @@ auth.MapPost("/delete-account",async (PasswordConfirmInput input,ClaimsPrincipal
 
 var publicApi=api.MapGroup("");
 publicApi.MapGet("/scholarships",async (string? search,string? provider,string? deadline,string? region,string? course,string? year,int? page,int? pageSize,
-    SearchScholarshipsHandler handler,IHostEnvironment env,CancellationToken ct) =>
-    Results.Ok(await handler.Handle(search,provider,page??1,pageSize??20,env.IsDevelopment(),ct,deadline,region,course,year))).AllowAnonymous();
+    SearchScholarshipsHandler handler,IHostEnvironment env,ClaimsPrincipal user,CancellationToken ct) =>
+    Results.Ok(await handler.Handle(search,provider,page??1,pageSize??20,env.IsDevelopment(),ct,deadline,region,course,year,
+        user.IsInRole("Student") && !user.IsInRole("Osas") && !user.IsInRole("Admin") ? UserId(user) : null))).AllowAnonymous();
 publicApi.MapGet("/scholarships/{id}",async (string id,IPortalRepository repo,IHostEnvironment env,CancellationToken ct) =>
     await repo.FindScholarship(id,env.IsDevelopment(),ct) is { } item ? Results.Ok(item) : Results.NotFound()).AllowAnonymous();
 publicApi.MapGet("/announcements",async (string? search,string? category,int? page,int? pageSize,IPortalRepository repo,IHostEnvironment env,CancellationToken ct) =>

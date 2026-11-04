@@ -36,7 +36,7 @@ public sealed record ProfileInput(string YearLevel, string StudyField, string? E
 
 public interface IPortalRepository
 {
-    Task<PagedResult<ScholarshipDto>> SearchScholarships(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null);
+    Task<PagedResult<ScholarshipDto>> SearchScholarships(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null, string? trackedFirstUserId = null);
     Task<PagedResult<ScholarshipDto>> SearchTrackedScholarships(string userId, string? search, TrackingStage? stage, int page, int size, CancellationToken ct);
     Task<ScholarshipDto?> FindScholarship(string id, bool includeSamples, CancellationToken ct);
     Task<PagedResult<AnnouncementDto>> SearchAnnouncements(string? search, string? category, int page, int size, bool includeSamples, CancellationToken ct);
@@ -64,8 +64,8 @@ public interface IPortalRepository
 
 public sealed class SearchScholarshipsHandler(IPortalRepository repository)
 {
-    public Task<PagedResult<ScholarshipDto>> Handle(string? search, string? provider, int page, int pageSize, bool showSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null) =>
-        repository.SearchScholarships(search, provider, Math.Clamp(page, 1, 10000), Math.Clamp(pageSize, 1, 50), showSamples, ct, deadline, region, course, year);
+    public Task<PagedResult<ScholarshipDto>> Handle(string? search, string? provider, int page, int pageSize, bool showSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null, string? trackedFirstUserId = null) =>
+        repository.SearchScholarships(search, provider, Math.Clamp(page, 1, 10000), Math.Clamp(pageSize, 1, 50), showSamples, ct, deadline, region, course, year, trackedFirstUserId);
 }
 public sealed class EligibilityHandler(IPortalRepository repository)
 {

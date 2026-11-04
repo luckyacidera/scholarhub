@@ -39,7 +39,7 @@ export function DirectoryPage({ view = "browse" }: Props) {
   const filterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const detailRef = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
-  const { data, status, refetch, hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError, loadMore, total } = useScholarships({ search: filters.search, provider: view === "browse" ? filters.provider : "all", deadline: view === "browse" ? filters.deadline : "all", region: filters.region, course: filters.course, year: filters.year, trackedOnly: view === "tracked", stage: trackingFilter });
+  const { data, status, refetch, hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError, loadMore, total } = useScholarships({ search: filters.search, provider: view === "browse" ? filters.provider : "all", deadline: view === "browse" ? filters.deadline : "all", region: filters.region, course: filters.course, year: filters.year, trackedOnly: view === "tracked", stage: trackingFilter, prioritizeTracked: view === "browse" && Boolean(user?.roles.includes("Student")) });
   const lastLoadScroll = useRef(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const linkedScholarship = useQuery({
@@ -65,7 +65,7 @@ export function DirectoryPage({ view = "browse" }: Props) {
   const assessments = new Map(profile.data?.screening?.items.map(item => [item.scholarshipId, item]) ?? []);
   const results = (data?.filter((item) => view === "tracked" ? Boolean(tracked[item.id]) && (trackingFilter === "all" || tracked[item.id]?.stage === trackingFilter) :
     showAll || !profile.data?.answers || assessments.get(item.id)?.status !== "possibleMismatch") ?? [])
-    .sort(compareScholarshipDeadlines);
+    .sort((a, b) => view === "browse" && !publicView ? Number(Boolean(tracked[b.id])) - Number(Boolean(tracked[a.id])) || compareScholarshipDeadlines(a, b) : compareScholarshipDeadlines(a, b));
   const linked = linkedScholarship.data;
   const linkedVisible = linked && (view === "tracked" ? Boolean(tracked[linked.id]) && (trackingFilter === "all" || tracked[linked.id]?.stage === trackingFilter) : showAll || !profile.data?.answers || assessments.get(linked.id)?.status !== "possibleMismatch");
   const selected = results.find((item) => item.id === filters.selected) ?? (linkedVisible ? linked : undefined) ?? results[0];
@@ -183,7 +183,7 @@ export function DirectoryPage({ view = "browse" }: Props) {
         onCourseChange={value => updateParam("course", value)}
         year={filters.year}
         onYearChange={value => updateParam("year", value)}
-      /> : <div className="mb-8 mt-6 flex items-end gap-3">
+      /> : <div className="sticky top-14 z-30 mb-5 mt-6 flex items-end gap-3 bg-background py-3">
           <div className="min-w-0 flex-1">
             <Label htmlFor="directory-search" className="sr-only">Search scholarships</Label>
             <div className="relative">
@@ -221,7 +221,7 @@ export function DirectoryPage({ view = "browse" }: Props) {
           className="scholarship-results-scroll min-w-0 lg:col-span-2"
           aria-label="Scholarship search results"
         >
-          <div className="scholarship-results-heading sticky top-0 z-20 flex min-h-12 items-center justify-between gap-3 bg-background pb-3">
+          <div className={cn("scholarship-results-heading sticky z-20 flex min-h-12 items-center justify-between gap-3 bg-background pb-3", view === "tracked" ? "top-[7.5rem] lg:top-0" : "top-0")}>
             <h2 className="text-sm font-medium">{view === "tracked" ? "Tracking list" : "Scholarships"}</h2>
             <span className="text-xs tabular-nums text-muted" aria-live="polite">
               {status === "success" ? `${results.length} ${results.length === 1 ? "result" : "results"}${hasNextPage ? " loaded" : ""}` : "Loading"}

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { TrackedChecklists } from "./TrackedChecklists";
 import { apiRequest } from "../../../lib/api/client";
 
@@ -27,9 +28,9 @@ describe("tracked scholarship checklists", () => {
     });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <QueryClientProvider client={client}>
+      <MemoryRouter><QueryClientProvider client={client}>
         <TrackedChecklists scholarshipId="sample-id" eligibility={["Enrollment confirmed"]} requirements={["Transcript prepared"]} />
-      </QueryClientProvider>,
+      </QueryClientProvider></MemoryRouter>,
     );
     const eligibility = await screen.findByRole("checkbox", { name: "Eligibility checklist: Enrollment confirmed" });
     const requirement = screen.getByRole("checkbox", { name: "Documents to prepare: Transcript prepared" });
@@ -54,7 +55,7 @@ it("keeps every checkbox responsive while batching rapid changes into one backgr
     return {} as never;
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><TrackedChecklists scholarshipId="sample-id" eligibility={["Citizen"]} requirements={["Enrollment", "Income"]}/></QueryClientProvider>);
+  render(<MemoryRouter><QueryClientProvider client={client}><TrackedChecklists scholarshipId="sample-id" eligibility={["Citizen"]} requirements={["Enrollment", "Income"]}/></QueryClientProvider></MemoryRouter>);
   const citizen = await screen.findByRole("checkbox", { name: "Eligibility checklist: Citizen" });
   const enrollment = screen.getByRole("checkbox", { name: "Documents to prepare: Enrollment" });
   const income = screen.getByRole("checkbox", { name: "Documents to prepare: Income" });

@@ -20,11 +20,11 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
     private static GuideDto ToDto(Guide g) => new(g.Id.ToString(), g.Title, g.Category, g.Summary, g.Lead,
         JsonSerializer.Deserialize<List<GuideStepDto>>(g.StepsJson) ?? [], g.Checklist, null,
         g.SourceUrl, g.SourceUrl is null ? null : new Uri(g.SourceUrl).Host, g.IsSample);
-    public Task<PagedResult<ScholarshipDto>> SearchScholarships(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null) =>
-        SearchScholarshipPage(search,provider,page,size,includeSamples,ct,deadline:deadline,region:region,course:course,year:year);
+    public Task<PagedResult<ScholarshipDto>> SearchScholarships(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? deadline = null, string? region = null, string? course = null, string? year = null, string? trackedFirstUserId = null) =>
+        SearchScholarshipPage(search,provider,page,size,includeSamples,ct,deadline:deadline,region:region,course:course,year:year,trackedFirstUserId:trackedFirstUserId);
     public Task<PagedResult<ScholarshipDto>> SearchTrackedScholarships(string userId, string? search, TrackingStage? stage, int page, int size, CancellationToken ct) =>
         SearchScholarshipPage(search,null,Math.Clamp(page,1,10000),Math.Clamp(size,1,50),false,ct,userId,stage);
-    private async Task<PagedResult<ScholarshipDto>> SearchScholarshipPage(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? userId=null, TrackingStage? stage=null, string? deadline=null, string? region=null, string? course=null, string? year=null)
+    private async Task<PagedResult<ScholarshipDto>> SearchScholarshipPage(string? search, string? provider, int page, int size, bool includeSamples, CancellationToken ct, string? userId=null, TrackingStage? stage=null, string? deadline=null, string? region=null, string? course=null, string? year=null, string? trackedFirstUserId=null)
     {
         var q = db.Scholarships.AsNoTracking().Where(s => s.Status != PublicationStatus.Archived && (s.Status == PublicationStatus.Published || (includeSamples && s.IsSample)));
         if (userId is not null) q = q.Where(s=>db.Tracking.Any(t=>t.UserId==userId && t.ScholarshipId==s.Id && (stage==null || t.Stage==stage)));
@@ -53,7 +53,9 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
         else if (year is "2" or "3" or "4") q = q.Where(s => s.Audience != "incoming" && s.ProgramCode != "dost-asthrdp" && s.ProgramCode != "dost-erdt" && !EF.Functions.ILike(s.Name,"%graduate%"));
         if (year is "2" or "4") q = q.Where(s => s.ProgramCode != "dost-jlss");
         var count = await q.CountAsync(ct);
-        var rows = await q.OrderBy(s => s.DeadlineAtUtc < today ? 2 : s.DeadlineAtUtc == null ? 1 : 0).ThenBy(s => s.DeadlineAtUtc).ThenBy(s => s.Name).ThenBy(s => s.Id)
+        var ordered = trackedFirstUserId is null ? q.OrderBy(s => 0) :
+            q.OrderBy(s => db.Tracking.Any(t => t.UserId == trackedFirstUserId && t.ScholarshipId == s.Id) ? 0 : 1);
+        var rows = await ordered.ThenBy(s => s.DeadlineAtUtc < today ? 2 : s.DeadlineAtUtc == null ? 1 : 0).ThenBy(s => s.DeadlineAtUtc).ThenBy(s => s.Name).ThenBy(s => s.Id)
             .Skip((page - 1) * size).Take(size).ToListAsync(ct);
         return new PagedResult<ScholarshipDto>(rows.Select(ToDto).ToList(), page, size, count);
     }

@@ -9,11 +9,11 @@ export function uniqueScholarships(pages: readonly PageResult<Scholarship>[]): S
   for (const page of pages) for (const item of page.items) if (!unique.has(item.id)) unique.set(item.id, item);
   return [...unique.values()];
 }
-export function useScholarships(filters: DirectoryFilters & { trackedOnly?: boolean; stage?: string }) {
+export function useScholarships(filters: DirectoryFilters & { trackedOnly?: boolean; stage?: string; prioritizeTracked?: boolean }) {
   const [search, setSearch] = useState(filters.search);
   useEffect(() => { const timer = setTimeout(() => setSearch(filters.search), 250); return () => clearTimeout(timer); }, [filters.search]);
   const query = useInfiniteQuery({
-    queryKey: filters.trackedOnly ? ["tracked-scholarships", {search,stage:filters.stage}, "infinite"] : [...scholarshipKeys.list({ search, provider: filters.provider, deadline: filters.deadline, region: filters.region, course: filters.course, year: filters.year }), "infinite"],
+    queryKey: filters.trackedOnly ? ["tracked-scholarships", {search,stage:filters.stage}, "infinite"] : [...scholarshipKeys.list({ search, provider: filters.provider, deadline: filters.deadline, region: filters.region, course: filters.course, year: filters.year }), filters.prioritizeTracked ? "tracked-first" : "public", "infinite"],
     initialPageParam: 1,
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({ search, provider: filters.provider, page: String(pageParam), pageSize: String(SCHOLARSHIP_PAGE_SIZE) });
