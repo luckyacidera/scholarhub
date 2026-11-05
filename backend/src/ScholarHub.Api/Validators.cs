@@ -13,6 +13,8 @@ public sealed class ScholarshipInputValidator : AbstractValidator<ScholarshipInp
         RuleFor(x=>x.Description).NotEmpty().MaximumLength(5000);
         RuleFor(x=>x.Type).MaximumLength(80);
         RuleFor(x=>x.Audience).Must(x=>x is "general" or "incoming" or "stem" or "ofw");
+        RuleFor(x=>x.Region).Must(x=>x is "Nationwide" or "NCR" or "CAR" or "Region I" or "Region II" or "Region III" or "Region IV-A" or "MIMAROPA" or "Region V" or "Region VI" or "Region VII" or "Region VIII" or "Region IX" or "Region X" or "Region XI" or "Region XII" or "Caraga" or "BARMM")
+            .WithMessage("Choose a listed scholarship location.");
         RuleFor(x=>x.OfficialUrl).Must(x=>Uri.TryCreate(x,UriKind.Absolute,out var u) && u.Scheme=="https" && u.UserInfo.Length==0)
             .WithMessage("Use an official HTTPS URL.");
         RuleFor(x=>x.EligibilityToConfirm).NotNull().Must(x=>x.Count<=20);

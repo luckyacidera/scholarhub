@@ -52,7 +52,7 @@ public sealed class RoleSecurityIntegrationTests
                 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
                 foreach (var role in AccountAdministration.Roles) Assert.True((await roles.CreateAsync(new IdentityRole(role))).Succeeded);
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-                foreach (var (name, role) in new[] { ("student", "Student"), ("student2", "Student"), ("officer", "Osas"), ("admin", "Admin"), ("admin2", "Admin") })
+                foreach (var (name, role) in new[] { ("student", "Student"), ("student2", "Student"), ("officer", "Osas"), ("officer2", "Osas"), ("admin", "Admin"), ("admin2", "Admin") })
                 {
                     var account = new AppUser { Email = name + "@example.invalid", UserName = name + "@example.invalid", FirstName = name, LastName = "Test", EmailConfirmed = true };
                     Assert.True((await users.CreateAsync(account, Password)).Succeeded);
@@ -108,10 +108,22 @@ public sealed class RoleSecurityIntegrationTests
             Assert.Equal(HttpStatusCode.Forbidden, (await officer.GetAsync("/api/admin/users")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync("/api/osas/scholarships")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await officer.GetAsync("/api/dashboard")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await Send(student,HttpMethod.Put,"/api/admin/settings",new {studentRegistrationOpen=false,reminderEmailsEnabled=false})).StatusCode);
+            Assert.Equal(HttpStatusCode.OK,(await Send(admin,HttpMethod.Put,"/api/admin/settings",new {studentRegistrationOpen=false,reminderEmailsEnabled=false})).StatusCode);
+            var savedSettings=await admin.GetFromJsonAsync<JsonElement>("/api/admin/settings");
+            Assert.False(savedSettings.GetProperty("studentRegistrationOpen").GetBoolean());
+            Assert.False(savedSettings.GetProperty("reminderEmailsEnabled").GetBoolean());
+            Assert.Equal(HttpStatusCode.OK,(await Send(admin,HttpMethod.Put,"/api/admin/settings",new {studentRegistrationOpen=true,reminderEmailsEnabled=true})).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await Send(student, HttpMethod.Put, $"/api/admin/users/{ids["student"]}/role", new { role="Admin" })).StatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync($"/api/admin/users/{ids["student"]}/status",new {action="deactivate"})).StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, (await Send(admin, HttpMethod.Delete, $"/api/admin/users/{ids["admin"]}")).StatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, HttpMethod.Put, $"/api/admin/users/{ids["student"]}/role", new {role="Root"})).StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, (await Send(admin, HttpMethod.Put, $"/api/admin/users/{ids["officer"]}/role", new {role="Student"})).StatusCode);
+            using (var scope=factory.Services.CreateScope()) {
+                var db=scope.ServiceProvider.GetRequiredService<ScholarHubDbContext>();
+                await db.Scholarships.Where(s=>s.CoordinatorId==ids["officer"])
+                    .ExecuteUpdateAsync(update=>update.SetProperty(s=>s.CoordinatorId,ids["officer2"]));
+            }
             Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, HttpMethod.Put, $"/api/admin/users/{ids["officer"]}/role", new {role="Student"})).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await officer.GetAsync("/api/osas/scholarships")).StatusCode);
             Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, HttpMethod.Put, $"/api/admin/users/{ids["officer"]}/role", new {role="Osas"})).StatusCode);
@@ -140,10 +152,19 @@ public sealed class RoleSecurityIntegrationTests
             }
             Assert.Equal(35,channelIds.Distinct().Count());
 
-            Assert.Equal(HttpStatusCode.OK,(await Send(officerFresh,HttpMethod.Put,$"/api/osas/announcements/{noticeId}",noticeInput)).StatusCode);
-            Assert.Equal(HttpStatusCode.NoContent,(await Send(officerFresh,HttpMethod.Delete,$"/api/osas/announcements/{noticeId}")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await Send(officerFresh,HttpMethod.Put,$"/api/osas/announcements/{noticeId}",noticeInput)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await Send(officerFresh,HttpMethod.Delete,$"/api/osas/announcements/{noticeId}")).StatusCode);
+            using (var scope=factory.Services.CreateScope()) {
+                var db=scope.ServiceProvider.GetRequiredService<ScholarHubDbContext>();
+                var legacy=await db.Announcements.FindAsync(Guid.Parse(noticeId!));
+                db.Announcements.Remove(legacy!); await db.SaveChangesAsync();
+            }
             var scholarships = await student2.GetFromJsonAsync<JsonElement>("/api/scholarships");
             var scholarshipId = scholarships.GetProperty("items")[0].GetProperty("id").GetString();
+            Assert.Equal(HttpStatusCode.NoContent,(await Send(admin,HttpMethod.Put,$"/api/admin/scholarships/{scholarshipId}/coordinator",new {coordinatorId=ids["officer2"]})).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound,(await officerFresh.GetAsync($"/api/osas/scholarships/{scholarshipId}")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden,(await Send(officerFresh,HttpMethod.Put,$"/api/osas/scholarships/{scholarshipId}",draftInput)).StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent,(await Send(admin,HttpMethod.Put,$"/api/admin/scholarships/{scholarshipId}/coordinator",new {coordinatorId=ids["officer"]})).StatusCode);
             var linkedInput=new {title="Registrar instructions",provider="OSAS office",category="requirements",summary="Enrollment documents",context="Request the current certificate from the registrar.",toConfirm=Array.Empty<string>(),suggestedActions=Array.Empty<string>(),officialUrl="https://example.invalid/registrar",scholarshipId};
             var linkedResponse=await Send(officerFresh,HttpMethod.Post,"/api/osas/announcements",linkedInput);Assert.Equal(HttpStatusCode.Created,linkedResponse.StatusCode);
             var linkedNotice=await linkedResponse.Content.ReadFromJsonAsync<JsonElement>();var linkedNoticeId=linkedNotice.GetProperty("id").GetString();
@@ -172,9 +193,10 @@ public sealed class RoleSecurityIntegrationTests
             var actualFeed=await anonymous.GetFromJsonAsync<JsonElement>($"/api/announcement-threads/{scholarshipId}/messages");Assert.Equal(2,actualFeed.GetProperty("total").GetInt32());
             var document=scholarships.GetProperty("items")[0].GetProperty("sampleDocuments")[0].GetString()!;
             var criterion="eligibility:"+scholarships.GetProperty("items")[0].GetProperty("eligibilityToConfirm")[0].GetString();
-            Assert.Equal(HttpStatusCode.NoContent,(await Send(student2,HttpMethod.Patch,$"/api/requirements/{scholarshipId}",new {items=new Dictionary<string,bool>{{document,true},{criterion,true}}})).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound,(await Send(student2,HttpMethod.Patch,$"/api/requirements/{scholarshipId}",new {items=new Dictionary<string,bool>{{criterion,true}}})).StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent,(await Send(student2,HttpMethod.Patch,$"/api/requirements/{scholarshipId}",new {items=new Dictionary<string,bool>{{document,true}}})).StatusCode);
             var progress=await student2.GetFromJsonAsync<Dictionary<string,bool>>($"/api/requirements/{scholarshipId}");
-            Assert.True(progress![document]);Assert.True(progress[criterion]);
+            Assert.True(progress![document]);Assert.False(progress.ContainsKey(criterion));
             Assert.Contains(scholarshipId!,await student2.GetStringAsync("/api/tracked"));
             Assert.Equal(HttpStatusCode.NotFound,(await Send(student2,HttpMethod.Patch,$"/api/requirements/{scholarshipId}",new {items=new Dictionary<string,bool>{{"Invented criterion",true}}})).StatusCode);
             foreach(var stage in new[]{"preparing","submitted","waiting","approved"}) {
@@ -193,6 +215,10 @@ public sealed class RoleSecurityIntegrationTests
             var questionResponse = await Send(student2, HttpMethod.Post, "/api/questions", new { scholarshipId, subject="Documents to prepare", message="Which income document should I request from the issuing office?" });
             Assert.Equal(HttpStatusCode.Created, questionResponse.StatusCode);
             var question = await questionResponse.Content.ReadFromJsonAsync<JsonElement>(); var questionId = question.GetProperty("id").GetString();
+            Assert.Equal(HttpStatusCode.NoContent,(await Send(admin,HttpMethod.Put,$"/api/admin/scholarships/{scholarshipId}/coordinator",new {coordinatorId=ids["officer2"]})).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound,(await officerFresh.GetAsync($"/api/osas/questions/{questionId}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound,(await Send(officerFresh,HttpMethod.Post,$"/api/osas/questions/{questionId}/messages",new {reply="Unauthorized"})).StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent,(await Send(admin,HttpMethod.Put,$"/api/admin/scholarships/{scholarshipId}/coordinator",new {coordinatorId=ids["officer"]})).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await Send(student2, HttpMethod.Post, $"/api/osas/questions/{questionId}/reply", new {reply="Self reply"})).StatusCode);
             Assert.Equal(HttpStatusCode.NoContent, (await Send(officerFresh, HttpMethod.Post, $"/api/osas/questions/{questionId}/reply", new {reply="Please review the current provider checklist and request the listed income evidence."})).StatusCode);
             Assert.Equal(HttpStatusCode.Conflict, (await Send(officerFresh, HttpMethod.Post, $"/api/osas/questions/{questionId}/reply", new {reply="A duplicate answer should fail."})).StatusCode);
@@ -282,10 +308,14 @@ public sealed class RoleSecurityIntegrationTests
             Assert.Equal(HttpStatusCode.Conflict, (await Send(admin, HttpMethod.Post, "/api/auth/delete-account", new {password=Password})).StatusCode);
             var invited = await Send(admin, HttpMethod.Post, "/api/admin/officers", new {firstName="New", lastName="Officer", email="invited@example.invalid", role="Admin"});
             Assert.Equal(HttpStatusCode.Created, invited.StatusCode);
+            var invitedStudent=await Send(admin,HttpMethod.Post,"/api/admin/students",new {firstName="New",lastName="Student",email="invited-student@example.invalid"});
+            Assert.Equal(HttpStatusCode.Created,invitedStudent.StatusCode);
             using (var scope = factory.Services.CreateScope())
             {
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>(); var account = await users.FindByEmailAsync("invited@example.invalid");
                 Assert.NotNull(account); Assert.Equal(new[] {"Osas"}, await users.GetRolesAsync(account));
+                var studentAccount=await users.FindByEmailAsync("invited-student@example.invalid");
+                Assert.NotNull(studentAccount);Assert.Equal(new[] {"Student"},await users.GetRolesAsync(studentAccount));
             }
             Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, HttpMethod.Delete, $"/api/admin/users/{ids["student"]}")).StatusCode);
             var audit = await admin.GetStringAsync("/api/admin/audit/paged?pageSize=50");

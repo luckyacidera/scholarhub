@@ -7,12 +7,14 @@ public sealed record InquiryMessageInput(string Reply);
 public sealed record InquiryMessageDto(Guid Id, string Body, bool IsOfficer, DateTimeOffset CreatedAtUtc);
 public static class InquiryMessageEndpoints
 {
-    public static void Map(RouteGroupBuilder group, bool officer)
+    public static void Map(RouteGroupBuilder group, bool officer, bool admin = false)
     {
         group.MapGet("/questions/{id:guid}/messages", async (Guid id, int? page, int? pageSize,
             ClaimsPrincipal user, ScholarHubDbContext db, CancellationToken ct) => {
             var actor = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
-            if (!await db.StudentQuestions.AnyAsync(q => q.Id == id && (officer || q.StudentId == actor), ct)) return Results.NotFound();
+            if (!await db.StudentQuestions.AnyAsync(q => q.Id == id && (admin || (officer
+                ? db.Scholarships.Any(s => s.Id == q.ScholarshipId && s.CoordinatorId == actor)
+                : q.StudentId == actor)), ct)) return Results.NotFound();
             var number = Math.Max(1, page ?? 1); var size = Math.Clamp(pageSize ?? 30, 1, 50);
             var query = db.InquiryMessages.AsNoTracking().Where(m => m.QuestionId == id);
             var total = await query.CountAsync(ct);
@@ -28,7 +30,9 @@ public static class InquiryMessageEndpoints
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             // Serialize replies on the parent so inquiry status follows committed conversation order.
             var question = await db.StudentQuestions.FromSqlInterpolated($"SELECT * FROM \"StudentQuestions\" WHERE \"Id\" = {id} FOR UPDATE").SingleOrDefaultAsync(ct);
-            if (question is null || !officer && question.StudentId != actor) return Results.NotFound();
+            if (question is null || (admin ? false : officer
+                ? !await db.Scholarships.AnyAsync(s => s.Id == question.ScholarshipId && s.CoordinatorId == actor, ct)
+                : question.StudentId != actor)) return Results.NotFound();
             var message = new InquiryMessage { QuestionId = id, AuthorId = actor, IsOfficer = officer, Body = input.Reply.Trim() };
             db.InquiryMessages.Add(message); question.RecordThreadMessage(officer, actor);
             db.AuditLogs.Add(new AuditLogEntry { ActorId = actor, Action = "question.message", ResourceId = id.ToString() });
@@ -37,7 +41,7 @@ public static class InquiryMessageEndpoints
             var result = new InquiryMessageDto(message.Id, message.Body, officer, message.CreatedAtUtc);
             _ = realtime.InquiryMessage(id, result, CancellationToken.None);
             if (officer) _ = realtime.NotificationChanged(question.StudentId, CancellationToken.None);
-            return Results.Created($"/api/{(officer ? "osas/" : "")}questions/{id}/messages", result);
+            return Results.Created($"/api/{(admin ? "admin/" : officer ? "osas/" : "")}questions/{id}/messages", result);
         }).RequireRateLimiting("reactions");
     }
 }

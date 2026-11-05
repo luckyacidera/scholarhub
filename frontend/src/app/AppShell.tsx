@@ -30,7 +30,10 @@ const menus = {
   ],
   Admin: [
     { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/admin/users", label: "Account Management", icon: Users },
+    { to: "/admin/officers", label: "Officers", icon: Users },
+    { to: "/admin/students", label: "Students", icon: UserRound },
+    { to: "/admin/scholarships", label: "Scholarships", icon: BookOpen },
+    { to: "/admin/questions", label: "Inquiries", icon: MessageSquareText },
     { to: "/admin/audit", label: "Audit Logs", icon: ScrollText },
     { to: "/admin/settings", label: "Settings", icon: Settings },
     { to: "/admin/profile", label: "Profile", icon: UserRound },

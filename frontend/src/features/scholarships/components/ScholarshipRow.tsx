@@ -1,9 +1,10 @@
-import { Bookmark, ChevronRight } from "lucide-react";
+import { Bookmark, ChevronRight, MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../../../lib/api/client";
 import { deadlineCopy, deadlineState } from "../../../lib/deadline";
 import { formatDate } from "../../../lib/date";
-import { eligibilityKey, requirementKey } from "./checklist-keys";
+import { requirementKey } from "./checklist-keys";
+import { postedAgo } from "../../../lib/relative-time";
 import { trackingStageLabels, type TrackingStage } from "../../../app/tracking-store";
 import { cn } from "../../../lib/utils";
 import type { Scholarship } from "../types";
@@ -28,10 +29,8 @@ export function ScholarshipRow({ scholarship, selected, tracked, onSelect, onTog
     enabled: tracked && !publicView,
     queryFn: () => apiRequest<Record<string, boolean>>(`/requirements/${encodeURIComponent(scholarship.id)}`),
   });
-  const groups = [
-    { label: "Eligibility", items: scholarship.eligibilityToConfirm, keyFor: eligibilityKey },
-    { label: "Documents", items: scholarship.sampleDocuments, keyFor: requirementKey },
-  ];
+  const documentCount = scholarship.sampleDocuments.filter(item => progress?.[requirementKey(item)]).length;
+  const posted = postedAgo(scholarship.publishedAt);
   const trackingLabel = trackingStage ? trackingStageLabels[trackingStage] : undefined;
   if (titleOnly) return <li className="border-b border-border last:border-b-0">
     <button type="button" onClick={onSelect} aria-current={selected ? "true" : undefined} className={cn("w-full px-3 py-4 text-left hover:bg-surface-muted", selected && "bg-accent-subtle")}>
@@ -41,7 +40,8 @@ export function ScholarshipRow({ scholarship, selected, tracked, onSelect, onTog
         <span>{scholarship.deadlineAt ? formatDate(scholarship.deadlineAt) : "Deadline not confirmed"}</span>
         {deadlineState(scholarship.deadlineAt) !== "unknown" && <span className={`deadline-${deadlineState(scholarship.deadlineAt)}`}>{deadlineCopy(scholarship.deadlineAt)}</span>}
       </span>
-      <span className="mt-3 grid grid-cols-2 gap-3">{groups.map(group => { const count = group.items.filter(item => progress?.[group.keyFor(item)]).length; return <span key={group.label} className="min-w-0"><span className="mb-1 flex justify-between gap-2 text-xs text-muted"><span>{group.label}</span><span className="tabular-nums">{count}/{group.items.length}</span></span><progress aria-label={`${group.label} checklist progress for ${scholarship.name}`} className="checklist-progress block h-1 w-full" value={count} max={group.items.length || 1}/></span>; })}</span>
+      <span className="mt-2 flex items-center gap-2 text-xs text-muted"><MapPin size={13} aria-hidden="true"/>{scholarship.region || "Nationwide"}{posted && <> · <time dateTime={scholarship.publishedAt ?? undefined}>{posted}</time></>}</span>
+      <span className="mt-3 block"><span className="mb-1 flex justify-between gap-2 text-xs text-muted"><span>Documents</span><span className="tabular-nums">{documentCount}/{scholarship.sampleDocuments.length}</span></span><progress aria-label={`Documents checklist progress for ${scholarship.name}`} className="checklist-progress block h-1 w-full" value={documentCount} max={scholarship.sampleDocuments.length || 1}/></span>
     </button>
   </li>;
   return (
@@ -64,15 +64,8 @@ export function ScholarshipRow({ scholarship, selected, tracked, onSelect, onTog
             {assessment?.status === "possibleMatch" ? "Potentially qualified" : assessment?.status === "possibleMismatch" ? "Profile mismatch" : null}
           </span>
         </div>}
-        {!publicView && <div className="mt-auto grid grid-cols-2 gap-4 pt-4">
-          {groups.map(group => {
-            const count = group.items.filter(item => progress?.[group.keyFor(item)]).length;
-            return <div key={group.label}>
-              <div className="mb-1.5 flex justify-between gap-2 text-xs text-muted"><span>{group.label}</span><span className="tabular-nums">{count}/{group.items.length}</span></div>
-              <progress aria-label={`${group.label} checklist progress for ${scholarship.name}`} className="checklist-progress block h-1 w-full" value={count} max={group.items.length || 1} />
-            </div>;
-          })}
-        </div>}
+        <div className="mt-2 flex items-center gap-2 text-xs text-muted"><MapPin size={13} aria-hidden="true"/><span>{scholarship.region || "Nationwide"}</span>{posted && <><span aria-hidden="true">·</span><time dateTime={scholarship.publishedAt ?? undefined}>{posted}</time></>}</div>
+        {!publicView && <div className="mt-auto pt-4"><div className="mb-1.5 flex justify-between gap-2 text-xs text-muted"><span>Documents</span><span className="tabular-nums">{documentCount}/{scholarship.sampleDocuments.length}</span></div><progress aria-label={`Documents checklist progress for ${scholarship.name}`} className="checklist-progress block h-1 w-full" value={documentCount} max={scholarship.sampleDocuments.length || 1} /></div>}
       </div>
     </li>
   );

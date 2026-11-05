@@ -28,16 +28,16 @@ it("shares the public scholarship URL as a QR code and copied link", async () =>
   expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
 });
 
-it("shows the eligibility checker's result with one interactive checklist in Browse details", async () => {
+it("shows the automatic eligibility result without asking students to confirm it", async () => {
   const assessment: ScreeningItem = { scholarshipId: "one", name: "Test scholarship", provider: "Test provider", officialUrl: "https://example.test", status: "needsReview", reasons: ["Confirm current enrollment."], criteriaSource: "Official program criteria", checks: [] };
   const scholarship: Scholarship = { id: "one", name: assessment.name, provider: assessment.provider, providerKey: "ched", type: "Government", audience: "general", description: "Test program", officialUrl: assessment.officialUrl, sourceDomain: "example.test", deadlineAt: null, verifiedAt: null, lastUpdatedAt: null, eligibilityToConfirm: ["Enrollment confirmed"], sampleDocuments: [] };
   render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><ResultRow item={assessment}/><ScholarshipDetail scholarship={scholarship} assessment={assessment} screeningDisclaimer="Provider decides final eligibility." onBack={() => {}}/></MemoryRouter></QueryClientProvider>);
-  expect(await screen.findByRole("heading", { name: "Eligibility checklist" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Eligibility" })).toBeTruthy();
   expect(screen.getAllByText("Needs review")).toHaveLength(2);
   expect(screen.getAllByText("Confirm current enrollment.")).toHaveLength(2);
   expect(screen.getAllByText("Criteria: Official program criteria")).toHaveLength(2);
   expect(screen.getByText("Provider decides final eligibility.")).toBeTruthy();
-  expect(await screen.findByRole("checkbox", { name: "Eligibility checklist: Enrollment confirmed" })).toBeTruthy();
+  expect(screen.queryByRole("checkbox", { name: /Eligibility/ })).toBeNull();
   expect(screen.queryByRole("heading", { name: "Eligibility screening" })).toBeNull();
 });
 
@@ -46,5 +46,5 @@ it("shows public details without eligibility controls and links tracking to sign
   render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><ScholarshipDetail scholarship={scholarship} publicView onBack={() => {}}/></MemoryRouter></QueryClientProvider>);
   expect(screen.getByRole("link", { name: "Sign in to track and check" }).getAttribute("href")).toBe("/login?returnTo=%2Fscholarships%3Fselected%3Done");
   expect(screen.queryByText("Eligibility screening")).toBeNull();
-  expect(screen.queryByRole("heading", { name: "Eligibility checklist" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Eligibility" })).toBeNull();
 });

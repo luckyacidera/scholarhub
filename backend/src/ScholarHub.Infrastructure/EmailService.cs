@@ -68,6 +68,7 @@ public sealed class ReminderService(IServiceScopeFactory scopes,IConfiguration c
         if (!config.GetValue<bool>("Email:Enabled")) return;
         await using var scope=scopes.CreateAsyncScope();
         var db=scope.ServiceProvider.GetRequiredService<ScholarHubDbContext>();
+        if (await db.SystemSettings.AsNoTracking().AnyAsync(x=>x.Id==1 && !x.ReminderEmailsEnabled,ct)) return;
         var email=scope.ServiceProvider.GetRequiredService<IEmailDelivery>();
         // One dispatcher at a time across API instances. Pending rows survive transient SMTP failures.
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

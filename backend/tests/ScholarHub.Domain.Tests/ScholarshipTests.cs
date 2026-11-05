@@ -35,12 +35,12 @@ public class ScholarshipTests
         Assert.Equal(PublicationStatus.Draft, item.Status);
     }
     [Fact]
-    public void Checklist_items_are_restricted_to_published_criteria_and_documents()
+    public void Checklist_items_are_restricted_to_documents()
     {
         var item = Scholarship.Create("Example", "Office", "ched", "Merit", "general",
             "Example", "https://ched.gov.ph", null,
             ["Enrolled in a covered institution"], ["Enrollment certificate"]);
-        Assert.True(item.IsChecklistItem("eligibility:Enrolled in a covered institution"));
+        Assert.False(item.IsChecklistItem("eligibility:Enrolled in a covered institution"));
         Assert.True(item.IsChecklistItem("Enrollment certificate"));
         Assert.False(item.IsChecklistItem("eligibility:Enrollment certificate"));
         Assert.False(item.IsChecklistItem("Unlisted document"));

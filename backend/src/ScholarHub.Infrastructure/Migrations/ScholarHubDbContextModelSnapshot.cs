@@ -470,6 +470,10 @@ namespace ScholarHub.Infrastructure.Migrations
                     b.Property<string>("BenefitDuration")
                         .HasColumnType("text");
 
+                    b.Property<string>("CoordinatorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
                     b.Property<DateTimeOffset?>("DeadlineAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -515,6 +519,16 @@ namespace ScholarHub.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasDefaultValue("Nationwide");
+
                     b.PrimitiveCollection<List<string>>("Requirements")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -539,6 +553,8 @@ namespace ScholarHub.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CoordinatorId");
 
                     b.HasIndex("ProgramCode")
                         .IsUnique();
@@ -779,6 +795,32 @@ namespace ScholarHub.Infrastructure.Migrations
                     b.ToTable("ReminderDispatches");
                 });
 
+            modelBuilder.Entity("ScholarHub.Infrastructure.SystemSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ReminderEmailsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("StudentRegistrationOpen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSettings");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -891,6 +933,14 @@ namespace ScholarHub.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ScholarHub.Domain.Scholarship", b =>
+                {
+                    b.HasOne("ScholarHub.Infrastructure.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CoordinatorId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("ScholarHub.Domain.StudentProfile", b =>

@@ -75,9 +75,10 @@ public sealed class OperationsRepository(ScholarHubDbContext db) : IOperationsRe
         db.StudentQuestions.Add(question);
         await db.SaveChangesAsync(ct);return ToDto(question);
     }
-    public Task<PagedResult<QuestionDto>> OfficerQuestions(string? status,int page,int size,CancellationToken ct)
+    public Task<PagedResult<QuestionDto>> OfficerQuestions(string? officerId,string? status,int page,int size,CancellationToken ct)
     {
         var query=db.StudentQuestions.AsNoTracking();
+        if(officerId is not null) query=query.Where(q => db.Scholarships.Any(s => s.Id == q.ScholarshipId && s.CoordinatorId == officerId));
         if(status=="open") query=query.Where(x=>x.Status==StudentQuestionStatus.Open);
         if(status=="answered") query=query.Where(x=>x.Status==StudentQuestionStatus.Answered);
         return QuestionPage(query,page,size,ct);
@@ -85,7 +86,7 @@ public sealed class OperationsRepository(ScholarHubDbContext db) : IOperationsRe
     public async Task<bool> ReplyToQuestion(Guid id,string officerId,string reply,CancellationToken ct)
     {
         var question=await db.StudentQuestions.FindAsync([id],ct);
-        if(question is null)return false;
+        if(question is null || !await db.Scholarships.AnyAsync(s => s.Id == question.ScholarshipId && s.CoordinatorId == officerId, ct))return false;
         question.Answer(officerId,reply);
         db.Notifications.Add(new InAppNotification { UserId=question.StudentId,
             EmailPending=true, Title="Your scholarship question has a reply", Body=question.Subject,
@@ -93,11 +94,11 @@ public sealed class OperationsRepository(ScholarHubDbContext db) : IOperationsRe
         db.AuditLogs.Add(new AuditLogEntry { ActorId=officerId,Action="question.replied",ResourceId=id.ToString() });
         await db.SaveChangesAsync(ct);return true;
     }
-    public async Task<OfficerOverviewDto> OfficerOverview(CancellationToken ct) => new(
-        await db.Scholarships.CountAsync(x=>x.Status==PublicationStatus.Draft,ct),
-        await db.Scholarships.CountAsync(x=>x.Status==PublicationStatus.InReview,ct),
-        await db.Scholarships.CountAsync(x=>x.Status==PublicationStatus.Published,ct),
-        await db.StudentQuestions.CountAsync(x=>x.Status==StudentQuestionStatus.Open,ct));
+    public async Task<OfficerOverviewDto> OfficerOverview(string officerId,CancellationToken ct) => new(
+        await db.Scholarships.CountAsync(x=>x.CoordinatorId == officerId && x.Status==PublicationStatus.Draft,ct),
+        await db.Scholarships.CountAsync(x=>x.CoordinatorId == officerId && x.Status==PublicationStatus.InReview,ct),
+        await db.Scholarships.CountAsync(x=>x.CoordinatorId == officerId && x.Status==PublicationStatus.Published,ct),
+        await db.StudentQuestions.CountAsync(x=>x.Status==StudentQuestionStatus.Open && db.Scholarships.Any(s => s.Id == x.ScholarshipId && s.CoordinatorId == officerId),ct));
     public async Task<AdminOverviewDto> AdminOverview(CancellationToken ct) => new(
         await db.Users.CountAsync(ct), await db.Scholarships.CountAsync(ct),
         await db.Scholarships.CountAsync(x=>x.Status==PublicationStatus.Published,ct),
@@ -105,16 +106,18 @@ public sealed class OperationsRepository(ScholarHubDbContext db) : IOperationsRe
         await db.Notifications.CountAsync(ct));
     public Task<PagedResult<AuditLogEntry>> AdminAudit(int page,int size,CancellationToken ct) =>
         Page(db.AuditLogs.AsNoTracking().OrderByDescending(x=>x.AtUtc),page,size,x=>x,ct);
-    public Task<PagedResult<AnnouncementDto>> OfficerAnnouncements(int page,int size,CancellationToken ct) =>
-        Page(db.Announcements.AsNoTracking().OrderByDescending(x=>x.PublishedAtUtc),page,size,ToDto,ct);
+    public Task<PagedResult<AnnouncementDto>> OfficerAnnouncements(string officerId,int page,int size,CancellationToken ct) =>
+        Page(db.Announcements.AsNoTracking().Where(x=>x.ScholarshipId!=null && db.Scholarships.Any(s=>s.Id==x.ScholarshipId && s.CoordinatorId==officerId)).OrderByDescending(x=>x.PublishedAtUtc),page,size,ToDto,ct);
     public async Task<AnnouncementDto?> EditAnnouncement(Guid id,AnnouncementInput input,string actorId,CancellationToken ct)
     {
         var notice=await db.Announcements.FindAsync([id],ct);
         if(notice is null)return null;
+        if(notice.ScholarshipId is null || !await db.Scholarships.AnyAsync(s=>s.Id==notice.ScholarshipId && s.CoordinatorId==actorId,ct)) throw new UnauthorizedAccessException();
         Guid? linkedId=null;
         if(!string.IsNullOrWhiteSpace(input.ScholarshipId)) {
             if(!Guid.TryParse(input.ScholarshipId,out var key) ||
                !await db.Scholarships.AnyAsync(s=>s.Id==key,ct)) throw new ArgumentException("Invalid linked scholarship.");
+            if(!await db.Scholarships.AnyAsync(s=>s.Id==key && s.CoordinatorId==actorId,ct)) throw new UnauthorizedAccessException();
             linkedId=key;
         }
         notice.Title=input.Title.Trim();notice.Provider=input.Provider.Trim();notice.Category=input.Category;
@@ -129,6 +132,7 @@ public sealed class OperationsRepository(ScholarHubDbContext db) : IOperationsRe
     {
         var notice=await db.Announcements.FindAsync([id],ct);
         if(notice is null)return false;
+        if(notice.ScholarshipId is null || !await db.Scholarships.AnyAsync(s=>s.Id==notice.ScholarshipId && s.CoordinatorId==actorId,ct)) throw new UnauthorizedAccessException();
         db.Announcements.Remove(notice);
         db.AuditLogs.Add(new AuditLogEntry {ActorId=actorId,Action="announcement.deleted",ResourceId=id.ToString()});
         await db.SaveChangesAsync(ct);return true;

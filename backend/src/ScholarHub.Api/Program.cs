@@ -169,9 +169,11 @@ api.MapGet("/security/csrf",(HttpContext ctx,IAntiforgery anti) => {
 
 api.MapStudentEligibility();
 var auth=api.MapGroup("/auth");
-auth.MapPost("/register",async (RegisterInput input,UserManager<AppUser> users,
+auth.MapPost("/register",async (RegisterInput input,UserManager<AppUser> users,ScholarHubDbContext db,
     IPasswordHasher<AppUser> hasher,EmailPinSender sender,IPortalRepository repo,
     IValidator<RegisterInput> validator,CancellationToken ct) => {
+    if (await db.SystemSettings.AsNoTracking().AnyAsync(x=>x.Id==1 && !x.StudentRegistrationOpen,ct))
+        return Results.Problem(statusCode:403,title:"Student registration is temporarily closed.");
     var invalid=await Validate(input,validator,ct);
     if (invalid is not null) return invalid;
     var email=input.Email.Trim().ToLowerInvariant();
@@ -356,10 +358,17 @@ student.MapGet("/account/export",async (ClaimsPrincipal user,IPortalRepository r
 });
 
 var osas=api.MapGroup("/osas").RequireAuthorization("OsasOnly");
-osas.MapGet("/scholarships",async (int? page,int? pageSize,IPortalRepository repo,CancellationToken ct) =>
-    Results.Ok(await repo.AdminScholarships(Math.Clamp(page??1,1,10000),Math.Clamp(pageSize??20,1,50),ct)));
+osas.MapGet("/scholarships",async (int? page,int? pageSize,ClaimsPrincipal user,IPortalRepository repo,CancellationToken ct) =>
+    Results.Ok(await repo.AdminScholarships(Math.Clamp(page??1,1,10000),Math.Clamp(pageSize??20,1,50),ct,UserId(user)!)));
+osas.MapGet("/scholarships/{id:guid}", async (Guid id,ClaimsPrincipal user,ScholarHubDbContext db,CancellationToken ct) => {
+    var coordinatorId=UserId(user);
+    var item=await db.Scholarships.AsNoTracking().FirstOrDefaultAsync(s=>s.Id==id && s.CoordinatorId==coordinatorId,ct);
+    return item is null?Results.NotFound():Results.Ok(await db.Scholarships.AsNoTracking().Where(s=>s.Id==id)
+        .Select(s=>new {s.Id,s.Name,s.Provider,s.ProviderKey,s.Type,s.Audience,s.Description,s.OfficialUrl,s.DeadlineAtUtc,s.EligibilityToConfirm,s.Requirements,s.BenefitAmount,s.BenefitDuration,s.ReturnService,s.ApplicationSteps,s.Region}).SingleAsync(ct));
+});
 osas.MapDelete("/scholarships/{id:guid}", async (Guid id, ClaimsPrincipal actor, ScholarHubDbContext db, CancellationToken ct) => {
     var record=await db.Scholarships.FindAsync([id],ct); if(record is null)return Results.NotFound();
+    if(record.CoordinatorId!=UserId(actor))return Results.Forbid();
     if(record.Status!=PublicationStatus.Draft)return Results.Problem(statusCode:409,title:"Only drafts can be deleted. Archive published scholarships to preserve their history.");
     if(await db.StudentQuestions.AnyAsync(q=>q.ScholarshipId==id,ct) || await db.Announcements.AnyAsync(a=>a.ScholarshipId==id,ct) || await db.Tracking.AnyAsync(t=>t.ScholarshipId==id,ct))
         return Results.Problem(statusCode:409,title:"This scholarship has linked records. Archive it instead.");
@@ -375,12 +384,14 @@ osas.MapPut("/scholarships/{id:guid}",async (Guid id,ScholarshipInput input,Clai
     try { var updated=await repo.EditScholarship(id,input,UserId(user)!,ct);
     return updated is null?Results.NotFound():Results.Ok(updated); }
     catch(InvalidOperationException e) { return Results.Problem(statusCode:409,title:e.Message); }
+    catch(UnauthorizedAccessException) { return Results.Forbid(); }
 });
 osas.MapPost("/scholarships/{id:guid}/{action}",async (Guid id,string action,ClaimsPrincipal user,IPortalRepository repo,CancellationToken ct) => {
     if (action is not ("review" or "publish" or "archive")) return Results.NotFound();
     try { var result=await repo.TransitionScholarship(id,action,UserId(user)!,ct);
         return result is null?Results.NotFound():Results.Ok(result); }
     catch (InvalidOperationException error) { return Results.Problem(statusCode:409,title:error.Message); }
+    catch (UnauthorizedAccessException) { return Results.Forbid(); }
 });
 osas.MapPost("/announcements",async (AnnouncementInput input,ClaimsPrincipal user,IPortalRepository repo,ScholarHubDbContext db,RealtimePublisher realtime,IValidator<AnnouncementInput> validator,CancellationToken ct) => {
     var invalid=await Validate(input,validator,ct);if(invalid is not null)return invalid;
@@ -393,6 +404,26 @@ osas.MapPost("/announcements",async (AnnouncementInput input,ClaimsPrincipal use
         return Results.Created("/api/announcements",published);
     }
     catch(ArgumentException e) { return Results.Problem(statusCode:400,title:e.Message); }
+    catch(UnauthorizedAccessException) { return Results.Forbid(); }
+});
+var adminScholarships=api.MapGroup("/admin/scholarships").RequireAuthorization("AdminOnly");
+adminScholarships.MapGet("/{id:guid}", async (Guid id,ScholarHubDbContext db,CancellationToken ct) => {
+    var item=await db.Scholarships.AsNoTracking().Where(s=>s.Id==id)
+        .Select(s=>new {s.Id,s.Name,s.Provider,s.ProviderKey,s.Type,s.Audience,s.Description,s.OfficialUrl,s.DeadlineAtUtc,s.EligibilityToConfirm,s.Requirements,s.BenefitAmount,s.BenefitDuration,s.ReturnService,s.ApplicationSteps,s.Region}).SingleOrDefaultAsync(ct);
+    return item is null?Results.NotFound():Results.Ok(item);
+});
+adminScholarships.MapPut("/{id:guid}", async (Guid id,ScholarshipInput input,ClaimsPrincipal actor,ScholarHubDbContext db,IValidator<ScholarshipInput> validator,CancellationToken ct) => {
+    var invalid=await Validate(input,validator,ct);if(invalid is not null)return invalid;
+    var record=await db.Scholarships.FindAsync([id],ct);if(record is null)return Results.NotFound();
+    try { record.Edit(input.Name,input.Provider,input.ProviderKey,input.Type,input.Audience,input.Description,input.OfficialUrl,input.DeadlineAt,input.EligibilityToConfirm,input.Requirements,input.BenefitAmount,input.BenefitDuration,input.ReturnService,input.ApplicationSteps);record.SetRegion(input.Region); }
+    catch(InvalidOperationException error){return Results.Problem(statusCode:409,title:error.Message);}
+    db.AuditLogs.Add(new AuditLogEntry {ActorId=UserId(actor)!,Action="scholarship.admin-edited",ResourceId=id.ToString()});
+    await db.SaveChangesAsync(ct);return Results.NoContent();
+});
+adminScholarships.MapPost("/{id:guid}/archive", async (Guid id,ClaimsPrincipal actor,ScholarHubDbContext db,CancellationToken ct) => {
+    var record=await db.Scholarships.FindAsync([id],ct);if(record is null)return Results.NotFound();
+    record.Archive();db.AuditLogs.Add(new AuditLogEntry {ActorId=UserId(actor)!,Action="scholarship.admin-archived",ResourceId=id.ToString()});
+    await db.SaveChangesAsync(ct);return Results.NoContent();
 });
 api.MapAccountAdministration();
 api.MapOperations();

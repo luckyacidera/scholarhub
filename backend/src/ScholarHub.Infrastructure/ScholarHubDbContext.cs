@@ -17,10 +17,18 @@ public sealed class AppUser : IdentityUser
     public DateTimeOffset? EmailPinLastSentAtUtc { get; set; }
     public int EmailPinFailedAttempts { get; set; }
 }
+public sealed class SystemSettings
+{
+    public int Id { get; set; } = 1;
+    public bool StudentRegistrationOpen { get; set; } = true;
+    public bool ReminderEmailsEnabled { get; set; } = true;
+    public DateTimeOffset UpdatedAtUtc { get; set; } = DateTimeOffset.UtcNow;
+}
 public sealed class ScholarHubDbContext(DbContextOptions<ScholarHubDbContext> options)
     : IdentityDbContext<AppUser>(options), IDataProtectionKeyContext
 {
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+    public DbSet<SystemSettings> SystemSettings => Set<SystemSettings>();
     public DbSet<ReminderDispatch> ReminderDispatches => Set<ReminderDispatch>();
     public DbSet<Scholarship> Scholarships => Set<Scholarship>();
     public DbSet<AnnouncementLike> AnnouncementLikes => Set<AnnouncementLike>();
@@ -38,6 +46,7 @@ public sealed class ScholarHubDbContext(DbContextOptions<ScholarHubDbContext> op
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+        b.Entity<SystemSettings>(e => { e.HasKey(x => x.Id); e.Property(x => x.StudentRegistrationOpen).HasDefaultValue(true); e.Property(x => x.ReminderEmailsEnabled).HasDefaultValue(true); });
         b.Entity<AppUser>(e => {
             e.Property(u => u.IsActive).HasDefaultValue(true);
             e.Property(u => u.FirstName).HasMaxLength(64).IsRequired();
@@ -53,6 +62,10 @@ public sealed class ScholarHubDbContext(DbContextOptions<ScholarHubDbContext> op
             e.Property(s => s.Description).HasMaxLength(5000);
             e.HasIndex(s => new { s.Status, s.DeadlineAtUtc });
             e.HasIndex(s => s.ProviderKey);
+            e.Property(s => s.Region).HasMaxLength(80).HasDefaultValue("Nationwide");
+            e.Property(s => s.CoordinatorId).HasMaxLength(450);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(s => s.CoordinatorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(s => s.CoordinatorId);
             e.Property(s => s.ProgramCode).HasMaxLength(30);
             e.HasIndex(s => s.ProgramCode).IsUnique();
         });

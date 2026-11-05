@@ -67,6 +67,6 @@ describe("role route isolation", () => {
     expect(screen.getByRole("heading", { name: "Dashboard content" })).toBeTruthy();
     if (role !== "Student") expect(screen.queryByRole("link", { name: "Browse" })).toBeNull();
     if (role !== "Admin") expect(screen.queryByRole("link", { name: "Account Management" })).toBeNull();
-    if (role !== "Osas") expect(screen.queryByRole("link", { name: "Inquiries" })).toBeNull();
+    if (role === "Student") expect(screen.queryByRole("link", { name: "Inquiries" })).toBeNull();
   });
 });

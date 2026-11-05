@@ -7,14 +7,17 @@ import { AuthPage } from "../features/auth/pages/AuthPage";
 import { RegisterPage } from "../features/auth/pages/RegisterPage";
 import { VerifyEmailPage } from "../features/auth/pages/VerifyEmailPage";
 import { AccountRecoveryPage } from "../features/auth/pages/AccountRecoveryPage";
-import { OsasPage } from "../features/admin/pages/OsasPage";
+import { OfficerScholarshipsPage } from "../features/admin/pages/OfficerScholarshipsPage";
+import { ScholarshipEditorPage } from "../features/admin/pages/ScholarshipEditorPage";
+import { AnnouncementEditorPage } from "../features/admin/pages/AnnouncementEditorPage";
+import { OfficerAnnouncementListPage } from "../features/admin/pages/OfficerAnnouncementListPage";
+import { AdminScholarshipsPage } from "../features/admin/pages/AdminScholarshipsPage";
 import { AdminPage } from "../features/admin/pages/AdminPage";
 import { DashboardPage } from "../features/dashboard/pages/DashboardPage";
 import { NotificationsPage } from "../features/notifications/pages/NotificationsPage";
 import { InquiryThreadPage } from "../features/questions/pages/InquiryThreadPage";
 import { StudentQuestionsPage } from "../features/questions/pages/StudentQuestionsPage";
 import { OsasOverviewPage } from "../features/admin/pages/OsasOverviewPage";
-import { OfficerAnnouncementsPage } from "../features/admin/pages/OfficerAnnouncementsPage";
 import { OfficerQuestionsPage } from "../features/admin/pages/OfficerQuestionsPage";
 import { AdminOverviewPage } from "../features/admin/pages/AdminOverviewPage";
 import { AdminAuditPage } from "../features/admin/pages/AdminAuditPage";
@@ -44,12 +47,22 @@ export function App() {
           <Route path="/admin/profile" element={<AccountProfilePage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
           <Route path="/osas" element={<OsasOverviewPage />} />
-          <Route path="/osas/scholarships" element={<OsasPage />} />
-          <Route path="/osas/announcements" element={<OfficerAnnouncementsPage />} />
+          <Route path="/osas/scholarships" element={<OfficerScholarshipsPage />} />
+          <Route path="/osas/scholarships/new" element={<ScholarshipEditorPage />} />
+          <Route path="/osas/scholarships/:id/edit" element={<ScholarshipEditorPage />} />
+          <Route path="/osas/announcements" element={<OfficerAnnouncementListPage />} />
+          <Route path="/osas/announcements/new" element={<AnnouncementEditorPage />} />
+          <Route path="/osas/announcements/:id/edit" element={<AnnouncementEditorPage />} />
           <Route path="/osas/questions/:id" element={<InquiryThreadPage officer />} />
           <Route path="/osas/questions" element={<OfficerQuestionsPage />} />
           <Route path="/admin" element={<AdminOverviewPage />} />
-          <Route path="/admin/users" element={<AdminPage />} />
+          <Route path="/admin/users" element={<Navigate to="/admin/officers" replace />} />
+          <Route path="/admin/officers" element={<AdminPage kind="officers" />} />
+          <Route path="/admin/students" element={<AdminPage kind="students" />} />
+          <Route path="/admin/scholarships" element={<AdminScholarshipsPage />} />
+          <Route path="/admin/scholarships/:id/edit" element={<ScholarshipEditorPage admin />} />
+          <Route path="/admin/questions" element={<OfficerQuestionsPage admin />} />
+          <Route path="/admin/questions/:id" element={<InquiryThreadPage admin />} />
           <Route path="/admin/audit" element={<AdminAuditPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/forgot-password" element={<AccountRecoveryPage mode="forgot" />} />

@@ -27,6 +27,7 @@ public static class ExpandedScholarshipCatalog
                 applicationSteps:["Read the provider’s official program page and confirm whether an intake is open.",
                     "Confirm the eligible degree, school, beneficiary category and current documentary checklist.",
                     "Apply through the provider’s official channel and follow its assessment instructions."]);
+            scholarship.SetRegion(entry.ProviderKey == "university" ? "NCR" : "Nationwide");
             scholarship.PublishCatalog(entry.Code,null,entry.DeadlineAt is null
                 ? "Provisional planning deadline only; not an official provider closing date. OSAS must confirm or edit this date before relying on it."
                 : "The date shown is the published 2026 intake closing date. Check the provider for a subsequent intake.",checkedAt);

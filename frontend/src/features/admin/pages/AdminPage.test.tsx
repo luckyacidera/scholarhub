@@ -20,6 +20,7 @@ describe("account management", () => {
     expect(screen.getByText("1 selected · 1 accounts")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Actions for alex@example.invalid")); fireEvent.click(screen.getByRole("button", { name: "Change role" }));
     fireEvent.change(screen.getByRole("combobox", { name: /Replacement role/ }), { target: { value: "Osas" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Type alex@example.invalid to confirm/ }), { target: { value: "alex@example.invalid" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm role change" }));
     await waitFor(() => expect(apiRequest).toHaveBeenCalledWith("/admin/users/student/role", { method: "PUT", body: JSON.stringify({ role: "Osas" }) }));
   });

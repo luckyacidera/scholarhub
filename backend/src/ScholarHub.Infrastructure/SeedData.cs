@@ -43,6 +43,23 @@ public static class SeedData
             codes.Add(scholarship.ProgramCode!); db.Scholarships.Add(scholarship);
         }
         await db.SaveChangesAsync();
+        // Existing catalog records predate coordinators. Distribute only unassigned
+        // records among active officers; an administrator can reassign them later.
+        var now=DateTimeOffset.UtcNow;
+        var officerIds=await (from membership in db.UserRoles
+            join role in db.Roles on membership.RoleId equals role.Id
+            join user in db.Users on membership.UserId equals user.Id
+            where role.Name=="Osas" && user.IsActive && user.EmailConfirmed &&
+                (user.LockoutEnd==null || user.LockoutEnd<=now) &&
+                !db.UserRoles.Any(adminMembership=>adminMembership.UserId==user.Id &&
+                    db.Roles.Any(adminRole=>adminRole.Id==adminMembership.RoleId && adminRole.Name=="Admin"))
+            orderby user.Email
+            select user.Id).ToListAsync();
+        if(officerIds.Count>0) {
+            var unassigned=await db.Scholarships.Where(s=>s.CoordinatorId==null).OrderBy(s=>s.ProgramCode).ThenBy(s=>s.Id).ToListAsync();
+            for(var index=0;index<unassigned.Count;index++) unassigned[index].AssignCoordinator(officerIds[index%officerIds.Count]);
+            await db.SaveChangesAsync();
+        }
         await transaction.CommitAsync();
     }
 

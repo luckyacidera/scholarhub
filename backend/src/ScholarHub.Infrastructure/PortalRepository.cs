@@ -12,7 +12,8 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
         s.OfficialUrl, new Uri(s.OfficialUrl).Host, s.DeadlineAtUtc, s.VerifiedAtUtc,
         s.LastUpdatedAtUtc, s.EligibilityToConfirm, s.Requirements, s.IsSample, s.Status.ToString(),
         s.BenefitAmount, s.BenefitDuration, s.ReturnService, s.ApplicationSteps,
-        s.ProgramCode, s.ApplicationsOpenAtUtc, s.DeadlineNote, s.SourceCheckedAtUtc);
+        s.ProgramCode, s.ApplicationsOpenAtUtc, s.DeadlineNote, s.SourceCheckedAtUtc,
+        s.Region, s.PublishedAtUtc, s.CoordinatorId);
     private static AnnouncementDto ToDto(Announcement a) => new(
         a.Id.ToString(), a.ScholarshipId?.ToString(), a.Title, a.Provider, a.Category, a.Summary,
         a.Context, a.ToConfirm, a.SuggestedActions, a.OfficialUrl,
@@ -39,9 +40,16 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
         else if (deadline == "month") q = q.Where(s => s.DeadlineAtUtc >= today && s.DeadlineAtUtc < today.AddDays(30));
         else if (deadline == "later") q = q.Where(s => s.DeadlineAtUtc >= today.AddDays(30));
         else if (deadline == "unconfirmed") q = q.Where(s => s.DeadlineAtUtc == null);
-        // Program focus is a discovery aid, not a provider eligibility decision.
-        // Catalog universities currently have NCR campuses; national programs remain visible in every region.
-        if (!string.IsNullOrWhiteSpace(region) && region != "all" && region != "ncr") q = q.Where(s => s.ProviderKey != "university");
+        // Nationwide programs remain visible when filtering to a student's region.
+        var regionName = region?.ToLowerInvariant() switch {
+            "ncr" => "NCR", "car" => "CAR", "i" => "Region I", "ii" => "Region II",
+            "iii" => "Region III", "iv-a" => "Region IV-A", "mimaropa" => "MIMAROPA",
+            "v" => "Region V", "vi" => "Region VI", "vii" => "Region VII",
+            "viii" => "Region VIII", "ix" => "Region IX", "x" => "Region X",
+            "xi" => "Region XI", "xii" => "Region XII", "xiii" => "Caraga",
+            "barmm" => "BARMM", _ => null
+        };
+        if (regionName is not null) q = q.Where(s => s.Region == "Nationwide" || s.Region == regionName);
         if (course == "stem") q = q.Where(s => s.Audience == "stem" || EF.Functions.ILike(s.Name,"%science%") || EF.Functions.ILike(s.Description,"%engineering%") || EF.Functions.ILike(s.Description,"%technology%"));
         else if (course == "agriculture") q = q.Where(s => EF.Functions.ILike(s.Name,"%agricultur%") || EF.Functions.ILike(s.Name,"%coconut%") || EF.Functions.ILike(s.Description,"%agricultur%") || EF.Functions.ILike(s.Description,"%fisher%"));
         else if (course == "health") q = q.Where(s => EF.Functions.ILike(s.Name,"%health%") || EF.Functions.ILike(s.Description,"%health%") || EF.Functions.ILike(s.Description,"%medical%") || EF.Functions.ILike(s.Description,"%nursing%"));
@@ -162,9 +170,11 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
         else existing.Completed=complete;
         await db.SaveChangesAsync(ct);
     }
-    public async Task<PagedResult<ScholarshipDto>> AdminScholarships(int page, int size, CancellationToken ct)
+    public async Task<PagedResult<ScholarshipDto>> AdminScholarships(int page, int size, CancellationToken ct, string? coordinatorId = null)
     {
-        var q = db.Scholarships.AsNoTracking(); var total = await q.CountAsync(ct);
+        var q = db.Scholarships.AsNoTracking();
+        if (coordinatorId is not null) q = q.Where(s => s.CoordinatorId == coordinatorId);
+        var total = await q.CountAsync(ct);
         var rows = await q.OrderByDescending(s => s.LastUpdatedAtUtc).Skip((page-1)*size).Take(size).ToListAsync(ct);
         return new(rows.Select(ToDto).ToList(), page, size, total);
     }
@@ -173,20 +183,25 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
         var s = Scholarship.Create(input.Name, input.Provider, input.ProviderKey, input.Type, input.Audience,
             input.Description, input.OfficialUrl, input.DeadlineAt, input.EligibilityToConfirm, input.Requirements,
             false, input.BenefitAmount, input.BenefitDuration, input.ReturnService, input.ApplicationSteps);
+        s.AssignCoordinator(actorId);
+        s.SetRegion(input.Region);
         db.Scholarships.Add(s); await Log(actorId,"scholarship.created",s.Id.ToString(),ct);
         await db.SaveChangesAsync(ct); return ToDto(s);
     }
     public async Task<ScholarshipDto?> EditScholarship(Guid id, ScholarshipInput input, string actorId, CancellationToken ct)
     {
         var s = await db.Scholarships.FindAsync([id],ct); if (s is null) return null;
+        if (s.CoordinatorId != actorId) throw new UnauthorizedAccessException("Only the assigned coordinator can edit this scholarship.");
         s.Edit(input.Name,input.Provider,input.ProviderKey,input.Type,input.Audience,input.Description,input.OfficialUrl,
             input.DeadlineAt,input.EligibilityToConfirm,input.Requirements,
             input.BenefitAmount,input.BenefitDuration,input.ReturnService,input.ApplicationSteps);
+        s.SetRegion(input.Region);
         await Log(actorId,"scholarship.edited",s.Id.ToString(),ct); await db.SaveChangesAsync(ct); return ToDto(s);
     }
     public async Task<ScholarshipDto?> TransitionScholarship(Guid id, string action, string actorId, CancellationToken ct)
     {
         var s = await db.Scholarships.FindAsync([id],ct); if (s is null) return null;
+        if (s.CoordinatorId != actorId) throw new UnauthorizedAccessException("Only the assigned coordinator can change this scholarship.");
         switch (action) { case "review": s.SubmitReview(); break; case "publish": s.VerifyAndPublish(actorId); break;
             case "archive": s.Archive(); break; default: throw new ArgumentException("Unknown transition."); }
         await Log(actorId,"scholarship."+action,s.Id.ToString(),ct); await db.SaveChangesAsync(ct); return ToDto(s);
@@ -200,6 +215,8 @@ public sealed class PortalRepository(ScholarHubDbContext db) : IPortalRepository
             if (!Guid.TryParse(input.ScholarshipId, out var candidate) ||
                 !await db.Scholarships.AnyAsync(s=>s.Id==candidate,ct))
                 throw new ArgumentException("Linked scholarship does not exist.");
+            if (!await db.Scholarships.AnyAsync(s=>s.Id==candidate && s.CoordinatorId==actorId,ct))
+                throw new UnauthorizedAccessException("Only the assigned coordinator can publish to this scholarship.");
             linkedScholarship=candidate;
         }
         var a = new Announcement { Title = input.Title.Trim(), Provider = input.Provider.Trim(), Category = input.Category,

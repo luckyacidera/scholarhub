@@ -30,6 +30,15 @@ public sealed class Scholarship
     public DateTimeOffset? ApplicationsOpenAtUtc { get; private set; }
     public string? DeadlineNote { get; private set; }
     public DateTimeOffset? SourceCheckedAtUtc { get; private set; }
+    public DateTimeOffset? PublishedAtUtc { get; private set; }
+    public string Region { get; private set; } = "Nationwide";
+    public string? CoordinatorId { get; private set; }
+
+    public void AssignCoordinator(string officerId) => CoordinatorId = officerId;
+    public void SetRegion(string region) {
+        if (string.IsNullOrWhiteSpace(region) || region.Trim().Length > 80) throw new ArgumentException("Choose a valid scholarship location.");
+        Region = region.Trim();
+    }
 
     public void PublishCatalog(string programCode, DateTimeOffset? opens, string deadlineNote, DateTimeOffset sourceChecked)
     {
@@ -38,6 +47,7 @@ public sealed class Scholarship
         DeadlineNote = deadlineNote;
         SourceCheckedAtUtc = sourceChecked.ToUniversalTime();
         Status = PublicationStatus.Published;
+        PublishedAtUtc ??= DateTimeOffset.UtcNow;
         IsSample = false;
     }
 
@@ -76,9 +86,8 @@ public sealed class Scholarship
         VerifiedBy = null; VerifiedAtUtc = null; IsSample = false;
         Status = PublicationStatus.Draft; LastUpdatedAtUtc = DateTimeOffset.UtcNow;
     }
-    /// <summary>Only provider-published criteria and documents can be tracked as checklist items.</summary>
-    public bool IsChecklistItem(string item) =>
-        Requirements.Contains(item) || EligibilityToConfirm.Any(criterion => "eligibility:" + criterion == item);
+    /// <summary>Students track document preparation; eligibility is assessed automatically from their profile.</summary>
+    public bool IsChecklistItem(string item) => Requirements.Contains(item);
 
     public void SubmitReview()
     {
@@ -91,6 +100,7 @@ public sealed class Scholarship
         if (string.IsNullOrWhiteSpace(officerId)) throw new ArgumentException("OSAS officer required.");
         Validate(Name, Provider, OfficialUrl);
         Status = PublicationStatus.Published; IsSample = false; VerifiedBy = officerId;
+        PublishedAtUtc ??= DateTimeOffset.UtcNow;
         VerifiedAtUtc = DateTimeOffset.UtcNow; LastUpdatedAtUtc = DateTimeOffset.UtcNow;
     }
     public void Archive()

@@ -26,6 +26,9 @@ export type Scholarship = {
   applicationsOpenAt?: string | null;
   deadlineNote?: string | null;
   sourceCheckedAt?: string | null;
+  region?: string;
+  publishedAt?: string | null;
+  coordinatorId?: string | null;
 };
 
 export type DirectoryFilters = {

@@ -11,6 +11,7 @@ import { TrackedChecklists } from "./TrackedChecklists";
 import { ScholarshipShareDialog } from "./ScholarshipShareDialog";
 import type { Scholarship } from "../types";
 import type { ScreeningItem } from "../../eligibility/api/use-eligibility-screening";
+import { screeningStatusCopy } from "../../eligibility/screening-copy";
 
 type Props = {
   scholarship: Scholarship;
@@ -87,7 +88,16 @@ export function ScholarshipDetail({ scholarship, onBack, showBack = false, asses
         </ol>
         {!publicView && <Button asChild variant="outline" className="mt-5"><Link to={`/app/questions?compose=1&scholarshipId=${encodeURIComponent(scholarship.id)}`}><MessageSquareText size={16} strokeWidth={1.5} /> Ask the scholarship office</Link></Button>}
       </section>
-      {!publicView && <div className="mt-8"><TrackedChecklists scholarshipId={scholarship.id} eligibility={scholarship.eligibilityToConfirm} requirements={scholarship.sampleDocuments} assessment={assessment} screeningDisclaimer={screeningDisclaimer} /></div>}
+      {!publicView && <section className="mt-8 border-t border-border py-6" aria-labelledby="scholarship-eligibility">
+        <h3 id="scholarship-eligibility" className="text-base font-semibold">Eligibility</h3>
+        {assessment ? <>
+          <p className={`mt-3 text-sm font-medium ${screeningStatusCopy[assessment.status].color}`}>{screeningStatusCopy[assessment.status].label}</p>
+          {assessment.reasons.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted">{assessment.reasons.map((reason,index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul>}
+          <p className="mt-2 font-mono text-xs text-muted">Criteria: {assessment.criteriaSource}</p>
+          {assessment.checks?.length > 0 && <ul className="mt-4 divide-y divide-border border-y border-border">{assessment.checks.map((check,index) => <li key={`${index}-${check.criterion}`} className="flex justify-between gap-3 py-3 text-sm"><span>{check.criterion}<span className="mt-1 block text-xs text-muted">{check.explanation}</span></span><span className="shrink-0 text-xs text-muted">{check.status === "met" ? "Met" : check.status === "unmet" ? "Not met" : check.status === "unknown" ? "Unknown" : "Review"}</span></li>)}</ul>}
+          <p className="mt-3 text-xs leading-5 text-muted">{screeningDisclaimer ?? "This is a preliminary profile match. The scholarship provider makes the final eligibility decision."}</p>
+        </> : <p className="mt-3 text-sm text-muted">Add your <Link to="/eligibility" className="text-accent hover:underline">student profile</Link> to see an automatic match.</p>}
+      </section>}
       <section className="mt-8 border-t border-border py-6" aria-labelledby="award-details">
         <h3 id="award-details" className="text-base font-semibold">Award and obligations</h3>
         <dl className="mt-4 grid gap-5">
@@ -97,6 +107,7 @@ export function ScholarshipDetail({ scholarship, onBack, showBack = false, asses
         </dl>
         <p className="mt-3 text-xs text-muted">Details are shown only when provided by the scholarship office. Confirm current terms at the official source.</p>
       </section>
+      {!publicView && <div className="mt-8"><TrackedChecklists scholarshipId={scholarship.id} requirements={scholarship.sampleDocuments} /></div>}
       <section className="border-t border-border py-6">
         <h3 className="text-base font-semibold">Scholarship announcements</h3>
         <Link className="mt-3 inline-flex min-h-10 items-center text-xs text-accent hover:underline" to={`/announcements?selected=${encodeURIComponent(scholarship.id)}`}>View this scholarship’s announcement thread</Link>

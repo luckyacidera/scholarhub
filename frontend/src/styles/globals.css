@@ -240,13 +240,16 @@
 .account-actions > summary::-webkit-details-marker { display: none; }
 .account-actions[open] > summary, .account-actions > summary:hover { background: var(--surface-muted); }
 .account-actions-menu { position: absolute; right: 0; top: 40px; z-index: 30; width: 210px; padding: 5px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
-.account-actions-menu button { display: block; width: 100%; text-align: left; border-radius: 4px; padding: 9px 10px; font-size: 12px; }
+.account-actions-menu button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; text-align: left; border-radius: 4px; padding: 9px 10px; font-size: 12px; }
+.account-actions-menu button.account-action-danger { color: var(--danger); }
+.account-actions-menu button.account-action-danger:hover { background: color-mix(in oklch, var(--danger) 8%, var(--surface)); }
 .account-actions-menu button:hover { background: var(--surface-muted); }
 .account-actions-menu button:disabled { opacity: .45; cursor: not-allowed; }
 
 @media (max-width: 1023px) {
   .workspace-content { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   .workspace-mobile-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: var(--surface); box-shadow: 0 -6px 24px rgb(0 0 0 / 5%); }
+  [data-workspace="Admin"] .workspace-mobile-nav { grid-template-columns: repeat(7, minmax(62px, 1fr)); overflow-x: auto; }
   .workspace-mobile-nav .workspace-nav-link { min-height: 58px; flex-direction: column; justify-content: center; gap: 4px; border-bottom: 0; border-top: 2px solid transparent; padding: 4px 2px; font-size: 10px; line-height: 13px; white-space: normal; text-align: center; }
   .workspace-mobile-nav .workspace-nav-active { border-top-color: var(--accent); }
   .workspace-mobile-nav .nav-count { display: none; }

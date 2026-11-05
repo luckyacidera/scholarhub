@@ -9,7 +9,8 @@ public sealed record ScholarshipDto(string Id, string Name, string Provider, str
     IReadOnlyList<string> SampleDocuments, bool IsSample, string Status,
     string? BenefitAmount = null, string? BenefitDuration = null, string? ReturnService = null,
     IReadOnlyList<string>? ApplicationSteps = null, string? ProgramCode = null,
-    DateTimeOffset? ApplicationsOpenAt = null, string? DeadlineNote = null, DateTimeOffset? SourceCheckedAt = null);
+    DateTimeOffset? ApplicationsOpenAt = null, string? DeadlineNote = null, DateTimeOffset? SourceCheckedAt = null,
+    string Region = "Nationwide", DateTimeOffset? PublishedAt = null, string? CoordinatorId = null);
 public sealed record AnnouncementDto(string Id, string? ScholarshipId, string Title, string Provider, string Category,
     string Summary, string Context, IReadOnlyList<string> ToConfirm, IReadOnlyList<string> SuggestedActions,
     string OfficialUrl, string SourceDomain, DateTimeOffset? PublishedAt, DateTimeOffset? VerifiedAt, bool IsSample);
@@ -24,7 +25,7 @@ public sealed record ProfileDto(string YearLevel, string StudyField, string? Ema
 public sealed record ScholarshipInput(string Name, string Provider, string ProviderKey, string Type, string Audience,
     string Description, string OfficialUrl, DateTimeOffset? DeadlineAt, List<string> EligibilityToConfirm,
     List<string> Requirements, string? BenefitAmount = null, string? BenefitDuration = null,
-    string? ReturnService = null, List<string>? ApplicationSteps = null);
+    string? ReturnService = null, List<string>? ApplicationSteps = null, string Region = "Nationwide");
 public sealed record AnnouncementInput(string Title, string Provider, string Category, string Summary, string Context,
     List<string> ToConfirm, List<string> SuggestedActions, string OfficialUrl, string? ScholarshipId);
 public sealed record GuideInput(string Title, string Category, string Summary, string Lead, List<GuideStepDto> Steps,
@@ -52,7 +53,7 @@ public interface IPortalRepository
     Task<bool> PutRequirement(string userId, Guid id, string requirement, bool complete, CancellationToken ct);
     Task<IReadOnlyDictionary<string,bool>> GetGuideProgress(string userId,Guid guideId,CancellationToken ct);
     Task PutGuideProgress(string userId,Guid guideId,string item,bool complete,CancellationToken ct);
-    Task<PagedResult<ScholarshipDto>> AdminScholarships(int page, int size, CancellationToken ct);
+    Task<PagedResult<ScholarshipDto>> AdminScholarships(int page, int size, CancellationToken ct, string? coordinatorId = null);
     Task<ScholarshipDto> CreateScholarship(ScholarshipInput input, string actorId, CancellationToken ct);
     Task<ScholarshipDto?> EditScholarship(Guid id, ScholarshipInput input, string actorId, CancellationToken ct);
     Task<ScholarshipDto?> TransitionScholarship(Guid id, string action, string actorId, CancellationToken ct);
@@ -108,12 +109,12 @@ public interface IOperationsRepository
     Task<PagedResult<QuestionDto>> StudentQuestions(string userId, string? status, int page, int size, CancellationToken ct);
     Task<QuestionCountsDto> StudentQuestionCounts(string userId, CancellationToken ct);
     Task<QuestionDto?> AskQuestion(string userId, QuestionInput input, CancellationToken ct);
-    Task<PagedResult<QuestionDto>> OfficerQuestions(string? status, int page, int size, CancellationToken ct);
+    Task<PagedResult<QuestionDto>> OfficerQuestions(string? officerId, string? status, int page, int size, CancellationToken ct);
     Task<bool> ReplyToQuestion(Guid questionId, string officerId, string reply, CancellationToken ct);
-    Task<OfficerOverviewDto> OfficerOverview(CancellationToken ct);
+    Task<OfficerOverviewDto> OfficerOverview(string officerId, CancellationToken ct);
     Task<AdminOverviewDto> AdminOverview(CancellationToken ct);
     Task<PagedResult<AuditLogEntry>> AdminAudit(int page,int size,CancellationToken ct);
-    Task<PagedResult<AnnouncementDto>> OfficerAnnouncements(int page, int size, CancellationToken ct);
+    Task<PagedResult<AnnouncementDto>> OfficerAnnouncements(string officerId, int page, int size, CancellationToken ct);
     Task<AnnouncementDto?> EditAnnouncement(Guid id, AnnouncementInput input, string actorId, CancellationToken ct);
     Task<bool> DeleteAnnouncement(Guid id, string actorId, CancellationToken ct);
 }
