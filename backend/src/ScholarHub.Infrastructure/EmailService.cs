@@ -77,7 +77,7 @@ public sealed class ReminderService(IServiceScopeFactory scopes,IConfiguration c
         var today = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now,"Asia/Manila").Date;
         var todayStart = new DateTimeOffset(today,TimeSpan.FromHours(8)).ToUniversalTime();
         var horizon = todayStart.AddDays(8); var tomorrowEnd = todayStart.AddDays(2);
-        var settingsUrl = ActivityEmailTemplate.AppLink(config["Site:PublicUrl"],"/app/profile");
+        var settingsUrl = ActivityEmailTemplate.AppLink(config["Site:PublicUrl"],"/app/profile?section=reminders");
         var due=await (from t in db.Tracking.AsNoTracking()
             join s in db.Scholarships.AsNoTracking() on t.ScholarshipId equals s.Id
             join p in db.Profiles.AsNoTracking() on t.UserId equals p.UserId

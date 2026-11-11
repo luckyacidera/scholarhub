@@ -2,7 +2,7 @@ import { ConfirmationModal } from "../../../components/ConfirmationModal";
 import { AccountDetailsForm, PasswordForm } from "../../../app/AccountProfilePage";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -17,12 +17,11 @@ import { apiRequest } from "../../../lib/api/client";
 const schema = z.object({
   yearLevel: z.enum(["", "first", "second", "third", "fourth", "other"]),
   studyField: z.enum(["", "computing", "health", "engineering", "business", "other"]),
-  emailForReminders: z.union([z.email(), z.literal("")]),
   reminderConsent: z.boolean(),
 });
 type Values = z.infer<typeof schema>;
-type ServerProfile = Values & { consentAt: string | null };
-const blank: Values = { yearLevel: "", studyField: "", emailForReminders: "", reminderConsent: false };
+type ServerProfile = Values & { emailForReminders: string | null; consentAt: string | null };
+const blank: Values = { yearLevel: "", studyField: "", reminderConsent: false };
 
 export function ProfilePage() {
   const { user, loading, logout } = useAuth();
@@ -31,8 +30,9 @@ export function ProfilePage() {
   const [message, setMessage] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [mobileTab, setMobileTab] = useState<"account" | "study" | "workspace" | "security">("account");
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: blank });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mobileTab = searchParams.get("section") ?? "account";
+  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: blank });
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["account", "profile"],
     queryFn: () => apiRequest<ServerProfile>("/profile"), enabled: !!user?.authenticated });
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -40,14 +40,14 @@ export function ProfilePage() {
     if (!data || loaded === JSON.stringify(data)) return;
     setLoaded(JSON.stringify(data));
     reset({ yearLevel: data.yearLevel as Values["yearLevel"], studyField: data.studyField as Values["studyField"],
-      emailForReminders: data.emailForReminders ?? "", reminderConsent: data.reminderConsent });
+      reminderConsent: data.reminderConsent });
   }, [data, loaded, reset]);
   if (!loading && !user?.authenticated) return <Navigate to="/login" replace />;
   async function save(values: Values) {
     setMessage("");
     try {
       await apiRequest<void>("/profile", { method: "PUT", body: JSON.stringify({ ...values,
-        emailForReminders: values.reminderConsent ? values.emailForReminders || null : null }) });
+        emailForReminders: values.reminderConsent ? user?.email ?? null : null }) });
       setMessage("Preferences saved to your account.");
       await cache.invalidateQueries({ queryKey: ["account", "profile"] });
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Unable to save preferences."); }
@@ -72,25 +72,25 @@ export function ProfilePage() {
   return <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
     <h1 className="text-2xl font-semibold leading-8 tracking-tight">Profile</h1>
     <p className="mt-2 max-w-prose text-sm leading-6 text-muted">Your study preferences and account settings. Eligibility decisions belong to providers.</p>
-    <div role="tablist" aria-label="Profile sections" className="sticky top-14 z-10 -mx-4 mt-5 grid grid-cols-4 border-b border-border bg-background px-4 sm:hidden">{([ ["account", "Account"], ["study", "Study"], ["workspace", "Workspace"], ["security", "Security"] ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={mobileTab === key} onClick={() => setMobileTab(key)} className={`min-h-11 border-b-2 px-1 text-xs ${mobileTab === key ? "border-accent font-semibold text-accent" : "border-transparent text-muted"}`}>{label}</button>)}</div>
+    <div role="tablist" aria-label="Profile sections" className="sticky top-14 z-10 -mx-4 mt-5 grid grid-cols-4 border-b border-border bg-background px-4 sm:hidden">{([ ["account", "Account"], ["reminders", "Reminders"], ["workspace", "Workspace"], ["security", "Security"] ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={mobileTab === key} onClick={() => setSearchParams({ section: key }, { replace: true })} className={`min-h-11 border-b-2 px-1 text-xs ${mobileTab === key ? "border-accent font-semibold text-accent" : "border-transparent text-muted"}`}>{label}</button>)}</div>
     <div className={`${mobileTab === "account" ? "block" : "hidden"} mt-6 sm:mt-8 sm:block`}><AccountDetailsForm/></div>
     {isPending && <div aria-label="Loading profile" className="mt-10 h-16 max-w-md rounded-sm bg-surface-muted" />}
     {isError && <p role="alert" className="mt-10 text-sm">Could not load profile. <Button variant="outline" size="sm" onClick={() => void refetch()}>Retry</Button></p>}
     {!isPending && <div className="mt-6 grid items-start gap-12 sm:mt-10 lg:grid-cols-5">
-      <section className={`${mobileTab === "study" ? "block" : "hidden"} min-w-0 sm:block lg:col-span-3`} aria-labelledby="preferences-title">
-        <h2 id="preferences-title" className="text-base font-semibold">Study preferences</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">Optional information. Reminders require separate consent and an enabled email service.</p>
+      <section className={`${mobileTab === "reminders" ? "block" : "hidden"} min-w-0 sm:block lg:col-span-3`} aria-labelledby="preferences-title">
+        <h2 id="preferences-title" className="text-base font-semibold">Reminder settings</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Manage email for scholarship deadlines and replies from the scholarship office.</p>
+        <div className="mt-6 rounded-lg border border-border p-4">
+          <h3 className="text-sm font-semibold">Student eligibility profile</h3>
+          <p className="mt-2 text-sm leading-6 text-muted">Your education, enrollment and household answers are managed in one place and reused when you browse scholarships.</p>
+          <Button asChild variant="outline" className="mt-3"><Link to="/eligibility">View or update eligibility profile</Link></Button>
+        </div>
         <form onSubmit={event => void handleSubmit(save)(event)} noValidate className="mt-6 space-y-6">
-          <div className="rounded-lg border border-border p-4">
-            <h3 className="text-sm font-semibold">Student eligibility profile</h3>
-            <p className="mt-2 text-sm leading-6 text-muted">Your education, enrollment and household answers are managed in one place and reused when you browse scholarships.</p>
-            <Button asChild variant="outline" className="mt-3"><Link to="/eligibility">View or update eligibility profile</Link></Button>
-          </div>
-          <div><Label htmlFor="profile-email">Verified account email for reminders</Label><Input id="profile-email" type="email" className="mt-2" placeholder={user?.email ?? ""} aria-describedby={errors.emailForReminders ? "profile-email-error" : undefined} {...register("emailForReminders")} />
-            {errors.emailForReminders && <p id="profile-email-error" role="alert" className="mt-2 text-xs text-danger">{errors.emailForReminders.message}</p>}</div>
-          <label className="flex min-h-10 cursor-pointer items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" {...register("reminderConsent")} />
-            <span>Email me tracked scholarship deadline reminders and scholarship-office inquiry replies.</span></label>
-          <div className="flex flex-wrap gap-3"><Button type="submit">Save preferences</Button><Button type="button" variant="outline" onClick={() => void clear()}>Clear preferences</Button></div>
+          {user?.email && <p className="break-words text-sm text-muted">Emails go to your account address <strong>{user.email}</strong>.</p>}
+          <label className="flex min-h-10 cursor-pointer items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" disabled={!user?.email || isSubmitting} {...register("reminderConsent")} />
+            <span>Email me deadline reminders and inquiry replies.</span></label>
+          <p className="text-sm text-muted">Deadline emails can arrive within 7 days of the deadline and again within 1 day for tracked scholarships marked Preparing.</p>
+          <div className="flex flex-wrap gap-3"><Button type="submit" disabled={isSubmitting || !data}>Save reminder settings</Button><Button type="button" variant="outline" disabled={isSubmitting || !data} onClick={() => void clear()}>Clear preferences</Button></div>
           {message && <p role="status" className="text-sm text-muted">{message}</p>}
         </form>
       </section>

@@ -27,6 +27,7 @@ export function NotificationsPage() {
   }
   return <main id="main-content" className="mx-auto max-w-6xl px-4 pb-20 pt-9 sm:px-6"><div className="flex items-center gap-3"><Bell size={21} strokeWidth={1.5}/><h1 className="font-heading text-2xl font-semibold">Notifications</h1></div>
     <p className="mt-2 text-sm text-muted">Replies and updates related to your scholarship activity.</p>
+    <Button asChild variant="outline" className="mt-4"><Link to="/app/profile?section=reminders">Reminder settings</Link></Button>
     {error&&<p role="alert" className="mt-6 text-sm text-danger">{error}</p>}
     {preview && <p className="mt-6 border-y border-border py-2 text-xs text-muted">Sample notifications for layout preview</p>}
     {data.isPending?<div aria-label="Loading notifications" className="mt-8 h-32 bg-surface-muted"/>:data.isError?<p role="alert" className="mt-8 text-sm">Could not load notifications. <Button size="sm" variant="outline" onClick={()=>void data.refetch()}>Retry</Button></p>:<><div className="mt-8 divide-y divide-border border-y border-border">
