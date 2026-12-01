@@ -358,7 +358,7 @@ try {
     Write-Host 'Gmail SMTP: enabled for actual verification emails. Check the recipient inbox.'
     Write-Host 'API: http://localhost:5050/health'
     Write-Host 'Close both app console windows to stop them.'
-    if ($Mode -eq 'Docker') { Write-Host 'Optional: STOP_DATABASE.bat stops the Docker PostgreSQL container without deleting data.' }
+    if ($Mode -eq 'Docker') { Write-Host 'Optional: docker compose stop postgres stops the Docker PostgreSQL container without deleting data.' }
     elseif ((Read-Settings)['DATABASE_PROVIDER'] -eq 'Supabase') { Write-Host 'Database: Supabase PostgreSQL. No local PostgreSQL service is needed.' }
     else { Write-Host 'Local PostgreSQL continues running as a Windows service.' }
     if ($clientReady) { Start-Process 'http://localhost:5173' | Out-Null }
