@@ -9,8 +9,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$frontend = Join-Path $root 'frontend'
-$apiProject = Join-Path $root 'backend\src\ScholarHub.Api\ScholarHub.Api.csproj'
+$client = Join-Path $root 'client'
+$apiProject = Join-Path $root 'server\src\ScholarHub.Api\ScholarHub.Api.csproj'
 $envPath = Join-Path $root '.env'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -90,7 +90,7 @@ function Ensure-Gmail {
         $password = Secure-Input 'Google App Password (input hidden)'
     }
     $password = $password -replace '\s', ''
-    if ($password -notmatch '^[A-Za-z0-9]{16}$') { Fail 'Google App Password must be 16 letters/digits, without spaces. See SETUP_WINDOWS.md.' }
+    if ($password -notmatch '^[A-Za-z0-9]{16}$') { Fail 'Google App Password must be 16 letters/digits, without spaces. See README.md.' }
     Set-Setting 'Email__Enabled' 'true'
     Set-Setting 'Email__Host' 'smtp.gmail.com'
     Set-Setting 'Email__Port' '587'
@@ -198,7 +198,7 @@ function Configure-SupabaseDatabase {
     if (-not [string]::IsNullOrWhiteSpace($settings['ConnectionStrings__Postgres'])) { return $settings['ConnectionStrings__Postgres'] }
     foreach ($key in @('SUPABASE_DB_HOST','SUPABASE_DB_USER','SUPABASE_DB_PASSWORD')) {
         if ([string]::IsNullOrWhiteSpace($settings[$key]) -or $settings[$key] -match 'REPLACE|YOUR_') {
-            Fail "Set $key in .env using Supabase Connect -> Session pooler. See SETUP_WINDOWS.md."
+            Fail "Set $key in .env using Supabase Connect -> Session pooler. See README.md."
         }
     }
     # Runtime and EF tools resolve the same private .env; no password is printed.
@@ -249,7 +249,7 @@ function Get-DatabaseSchemaState {
 }
 function Initialize-And-Update-Migrations {
     Step 'Checking EF Core migration state'
-    $migrationDir = Join-Path $root 'backend\src\ScholarHub.Infrastructure\Migrations'
+    $migrationDir = Join-Path $root 'server\src\ScholarHub.Infrastructure\Migrations'
     $files = if (Test-Path $migrationDir) {
         @(Get-ChildItem -LiteralPath $migrationDir -Filter '*.cs' -File | Where-Object { $_.Name -match '^\d+_.+\.cs$' })
     } else { @() }
@@ -269,14 +269,14 @@ function Initialize-And-Update-Migrations {
         Step 'First setup: generating InitialCreate migration in source'
         Write-Host 'This is an initial development migration. Review and commit the generated files after generation.' -ForegroundColor Yellow
         Run-Checked 'Scaffolding InitialCreate (once only)' {
-            & dotnet ef migrations add InitialCreate --project backend/src/ScholarHub.Infrastructure --startup-project backend/src/ScholarHub.Api --context ScholarHubDbContext --output-dir Migrations
+            & dotnet ef migrations add InitialCreate --project server/src/ScholarHub.Infrastructure --startup-project server/src/ScholarHub.Api --context ScholarHubDbContext --output-dir Migrations
         }
     }
     Run-Checked 'Checking EF model against migrations' {
-        & dotnet ef migrations has-pending-model-changes --project backend/src/ScholarHub.Infrastructure --startup-project backend/src/ScholarHub.Api --context ScholarHubDbContext
+        & dotnet ef migrations has-pending-model-changes --project server/src/ScholarHub.Infrastructure --startup-project server/src/ScholarHub.Api --context ScholarHubDbContext
     }
     Run-Checked 'Applying pending EF Core migrations to PostgreSQL' {
-        & dotnet ef database update --project backend/src/ScholarHub.Infrastructure --startup-project backend/src/ScholarHub.Api --context ScholarHubDbContext
+        & dotnet ef database update --project server/src/ScholarHub.Infrastructure --startup-project server/src/ScholarHub.Api --context ScholarHubDbContext
     }
 }
 
@@ -296,8 +296,8 @@ function Wait-ForUrl([string] $url, [string] $name) {
 }
 function Assert-Ports {
     Step 'Freeing ports used by previous ScholarHub servers'
-    $apiBin = (Join-Path $root 'backend\src\ScholarHub.Api\bin') + '\'
-    $vitePattern = [regex]::Escape((Join-Path $frontend 'node_modules')) + '[\\/].*vite[\\/]bin[\\/]vite\.(js|mjs)'
+    $apiBin = (Join-Path $root 'server\src\ScholarHub.Api\bin') + '\'
+    $vitePattern = [regex]::Escape((Join-Path $client 'node_modules')) + '[\\/].*vite[\\/]bin[\\/]vite\.(js|mjs)'
     # Inspect every owner first so an unrelated app prevents any partial shutdown.
     $servers = @{}
     foreach ($port in @(5050,5173)) {
@@ -347,13 +347,13 @@ try {
     Run-Checked 'Building .NET API' { & dotnet build $apiProject --no-restore }
     Initialize-And-Update-Migrations
     # Reconcile dependencies on every launch, including after package versions change.
-    Run-Checked 'Installing frontend dependencies (updating lockfile if needed)' { Push-Location $frontend; try { & npm.cmd install --no-audit --no-fund } finally { Pop-Location } }
-    Step 'Starting API and frontend in separate windows'
-    Start-Process -FilePath 'cmd.exe' -ArgumentList @('/k','title ScholarHub API & dotnet run --no-build --no-restore --project backend\src\ScholarHub.Api\ScholarHub.Api.csproj --urls http://localhost:5050') -WorkingDirectory $root | Out-Null
+    Run-Checked 'Installing client dependencies (updating lockfile if needed)' { Push-Location $client; try { & npm.cmd install --no-audit --no-fund } finally { Pop-Location } }
+    Step 'Starting API and client in separate windows'
+    Start-Process -FilePath 'cmd.exe' -ArgumentList @('/k','title ScholarHub API & dotnet run --no-build --no-restore --project server\src\ScholarHub.Api\ScholarHub.Api.csproj --urls http://localhost:5050') -WorkingDirectory $root | Out-Null
     if (-not (Wait-ForUrl 'http://localhost:5050/health' 'API')) { Fail 'The API did not start.' }
-    Start-Process -FilePath 'cmd.exe' -ArgumentList @('/k','title ScholarHub React & npm run dev -- --host localhost --port 5173 --strictPort') -WorkingDirectory $frontend | Out-Null
-    $frontendReady = Wait-ForUrl 'http://localhost:5173/' 'Frontend'
-    if (-not $frontendReady) { Fail 'The frontend did not start.' }
+    Start-Process -FilePath 'cmd.exe' -ArgumentList @('/k','title ScholarHub React & npm run dev -- --host localhost --port 5173 --strictPort') -WorkingDirectory $client | Out-Null
+    $clientReady = Wait-ForUrl 'http://localhost:5173/' 'Frontend'
+    if (-not $clientReady) { Fail 'The client did not start.' }
     Write-Host "`nScholarHub: http://localhost:5173" -ForegroundColor Green
     Write-Host 'Gmail SMTP: enabled for actual verification emails. Check the recipient inbox.'
     Write-Host 'API: http://localhost:5050/health'
@@ -361,7 +361,7 @@ try {
     if ($Mode -eq 'Docker') { Write-Host 'Optional: STOP_DATABASE.bat stops the Docker PostgreSQL container without deleting data.' }
     elseif ((Read-Settings)['DATABASE_PROVIDER'] -eq 'Supabase') { Write-Host 'Database: Supabase PostgreSQL. No local PostgreSQL service is needed.' }
     else { Write-Host 'Local PostgreSQL continues running as a Windows service.' }
-    if ($frontendReady) { Start-Process 'http://localhost:5173' | Out-Null }
+    if ($clientReady) { Start-Process 'http://localhost:5173' | Out-Null }
 } catch {
     Write-Host "`nSETUP ERROR: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

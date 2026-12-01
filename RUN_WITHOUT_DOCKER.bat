@@ -8,7 +8,7 @@ echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\start-windows.ps1" -Mode Local
 if errorlevel 1 (
   echo.
-  echo Startup failed. Read the message above and SETUP_WINDOWS.md.
+  echo Startup failed. Read the message above and README.md.
   pause
   exit /b 1
 )

@@ -9,18 +9,18 @@ $publish = Join-Path $OutputDirectory "publish"
 $archive = Join-Path $OutputDirectory "scholarhub-azure.zip"
 
 New-Item -ItemType Directory -Path $publish -Force | Out-Null
-Push-Location (Join-Path $root "frontend")
+Push-Location (Join-Path $root "client")
 try {
     npm run build
     if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
 } finally { Pop-Location }
 
-dotnet publish (Join-Path $root "backend/src/ScholarHub.Api/ScholarHub.Api.csproj") --configuration Release --output $publish
+dotnet publish (Join-Path $root "server/src/ScholarHub.Api/ScholarHub.Api.csproj") --configuration Release --output $publish
 if ($LASTEXITCODE -ne 0) { throw "Backend publish failed." }
 
 $webroot = Join-Path $publish "wwwroot"
 New-Item -ItemType Directory -Path $webroot -Force | Out-Null
-Copy-Item -Path (Join-Path $root "frontend/dist/*") -Destination $webroot -Recurse -Force
+Copy-Item -Path (Join-Path $root "client/dist/*") -Destination $webroot -Recurse -Force
 if (-not (Test-Path (Join-Path $webroot "index.html"))) { throw "Frontend output is missing index.html." }
 $supabaseCa = Join-Path $root ".config/supabase-ca.crt"
 if (Test-Path $supabaseCa) {

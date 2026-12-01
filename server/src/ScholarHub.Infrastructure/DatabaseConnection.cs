@@ -25,7 +25,7 @@ public static class DatabaseConnection
     public static string? FindRoot(string directory)
     {
         for (var current = new DirectoryInfo(directory); current is not null; current = current.Parent)
-            if (Directory.Exists(Path.Combine(current.FullName, "backend")) && File.Exists(Path.Combine(current.FullName, ".env"))) return current.FullName;
+            if (Directory.Exists(Path.Combine(current.FullName, "server")) && File.Exists(Path.Combine(current.FullName, ".env"))) return current.FullName;
         return null;
     }
 

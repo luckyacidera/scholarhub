@@ -13,5 +13,5 @@
 output/
 tmp/
 .playwright-cli/
-backend/out/
-backend/email-preview-build/
+server/out/
+server/email-preview-build/
