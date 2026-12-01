@@ -1,5 +1,7 @@
 # ScholarHub
 
+![ScholarHub — Find scholarships faster, stay updated, and send inquiries.](assets/scholarhub-banner.png)
+
 A scholarship portal for students, OSAS officers, and administrators.
 
 ## Functions
